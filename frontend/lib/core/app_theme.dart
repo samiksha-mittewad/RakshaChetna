@@ -49,8 +49,11 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        // Size is set explicitly so screen titles are always 22.
         titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontSize: 22,
           fontWeight: FontWeight.w800,
+          color: text,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

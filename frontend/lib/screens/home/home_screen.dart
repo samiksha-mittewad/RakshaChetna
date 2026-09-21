@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/risk_level.dart';
 import '../../widgets/risk_gauge.dart';
@@ -22,11 +23,8 @@ class _HomeScreenState extends State<HomeScreen> {
     RiskLevel.critical: 90.0,
   };
 
-  void _sendSos() {
-    setState(() => _level = RiskLevel.critical);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('SOS sent (demo)')),
-    );
+  void _openEmergency() {
+    context.push('/emergency');
   }
 
   @override
@@ -94,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   value: 'Online',
                 ),
                 const SizedBox(height: 32),
-                Center(child: SosButton(onPressed: _sendSos)),
+                Center(child: SosButton(onPressed: _openEmergency)),
                 const SizedBox(height: 32),
                 Text(
                   'Demo: try a risk level',

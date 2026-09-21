@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/app_router.dart';
 import 'core/app_theme.dart';
-import 'screens/home/home_screen.dart';
 
 void main() {
   // ProviderScope is needed for Riverpod, which we will use for app state.
@@ -14,13 +14,13 @@ class RakshaChetnaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'RakshaChetna',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system, // follows the phone's light/dark setting
-      home: const HomeScreen(),
+      routerConfig: appRouter,
     );
   }
 }
