@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../screens/emergency/emergency_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/monitoring/monitoring_screen.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/coming_soon_screen.dart';
 
@@ -33,13 +34,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/monitor',
-              builder: (context, state) => const ComingSoonScreen(
-                title: 'Live monitoring',
-                description:
-                    'Movement, heart rate, voice and location readings will '
-                    'appear here once the simulator is connected.',
-                icon: Icons.monitor_heart_outlined,
-              ),
+              builder: (context, state) => const MonitoringScreen(),
             ),
           ],
         ),
