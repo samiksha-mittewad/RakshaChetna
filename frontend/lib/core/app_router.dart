@@ -6,8 +6,8 @@ import '../screens/emergency/emergency_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/map/safety_map_screen.dart';
 import '../screens/monitoring/monitoring_screen.dart';
+import '../screens/settings/settings_screen.dart';
 import '../widgets/app_shell.dart';
-import '../widgets/coming_soon_screen.dart';
 
 /// All the app's screens and their addresses.
 /// Each tab is a "branch", so it remembers where you were when you switch tabs.
@@ -60,13 +60,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/settings',
-              builder: (context, state) => const ComingSoonScreen(
-                title: 'Settings',
-                description:
-                    'Permissions, offline mode and privacy controls will '
-                    'appear here.',
-                icon: Icons.settings_outlined,
-              ),
+              builder: (context, state) => const SettingsScreen(),
             ),
           ],
         ),

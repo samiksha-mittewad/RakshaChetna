@@ -1,0 +1,285 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../providers/theme_mode_provider.dart';
+
+/// Permissions, offline mode and privacy controls (from Phase 5 of the
+/// synopsis). The theme mode control is fully working; the rest are
+/// simulated switches for now, since they depend on real device permissions
+/// and backend sync that come later.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  // Simulated permission and privacy switches.
+  bool _locationPermission = true;
+  bool _microphonePermission = true;
+  bool _cameraPermission = true;
+  bool _notificationsPermission = true;
+  bool _offlineMode = false;
+  bool _shareEvidenceWithContacts = true;
+  bool _appearOnHeatMap = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeMode themeMode = ref.watch(themeModeProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: [
+                _SettingsSection(
+                  title: 'Appearance',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 4,
+                      ),
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            label: Text('Light'),
+                            icon: Icon(Icons.light_mode_outlined),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            label: Text('System'),
+                            icon: Icon(Icons.smartphone),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            label: Text('Dark'),
+                            icon: Icon(Icons.dark_mode_outlined),
+                          ),
+                        ],
+                        selected: {themeMode},
+                        onSelectionChanged: (Set<ThemeMode> selection) {
+                          ref.read(themeModeProvider.notifier).state =
+                              selection.first;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                _SettingsSection(
+                  title: 'Permissions',
+                  children: [
+                    _SwitchRow(
+                      icon: Icons.location_on_outlined,
+                      title: 'Location',
+                      subtitle: 'Needed for live tracking and the safety map',
+                      value: _locationPermission,
+                      onChanged: (value) =>
+                          setState(() => _locationPermission = value),
+                    ),
+                    _SwitchRow(
+                      icon: Icons.mic_none,
+                      title: 'Microphone',
+                      subtitle: 'Needed for voice stress detection',
+                      value: _microphonePermission,
+                      onChanged: (value) =>
+                          setState(() => _microphonePermission = value),
+                    ),
+                    _SwitchRow(
+                      icon: Icons.camera_alt_outlined,
+                      title: 'Camera',
+                      subtitle: 'Used only for emergency evidence',
+                      value: _cameraPermission,
+                      onChanged: (value) =>
+                          setState(() => _cameraPermission = value),
+                    ),
+                    _SwitchRow(
+                      icon: Icons.notifications_none,
+                      title: 'Notifications',
+                      subtitle: 'Alerts about your safety status',
+                      value: _notificationsPermission,
+                      onChanged: (value) =>
+                          setState(() => _notificationsPermission = value),
+                    ),
+                  ],
+                ),
+                _SettingsSection(
+                  title: 'Offline safety',
+                  children: [
+                    _SwitchRow(
+                      icon: Icons.wifi_off,
+                      title: 'Offline mode',
+                      subtitle:
+                          'Keep monitoring and save incidents locally when '
+                          'there is no internet',
+                      value: _offlineMode,
+                      onChanged: (value) =>
+                          setState(() => _offlineMode = value),
+                    ),
+                  ],
+                ),
+                _SettingsSection(
+                  title: 'Privacy',
+                  children: [
+                    _SwitchRow(
+                      icon: Icons.folder_shared_outlined,
+                      title: 'Share evidence with trusted contacts',
+                      subtitle:
+                          'Let contacts view recordings from your incidents',
+                      value: _shareEvidenceWithContacts,
+                      onChanged: (value) =>
+                          setState(() => _shareEvidenceWithContacts = value),
+                    ),
+                    _SwitchRow(
+                      icon: Icons.map_outlined,
+                      title: 'Include my incidents on the area heat map',
+                      subtitle: 'Helps other users see area risk near you',
+                      value: _appearOnHeatMap,
+                      onChanged: (value) =>
+                          setState(() => _appearOnHeatMap = value),
+                    ),
+                  ],
+                ),
+                _SettingsSection(
+                  title: 'About',
+                  children: [
+                    const _InfoRow(
+                      icon: Icons.info_outline,
+                      title: 'RakshaChetna',
+                      subtitle: 'Version 0.1.0 (frontend preview)',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A titled group of settings rows, with a card around them.
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(
+              title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Card(
+            margin: EdgeInsets.zero,
+            elevation: 0,
+            color: theme.colorScheme.surfaceContainerHighest.withValues(
+              alpha: 0.4,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Column(children: children),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row with an icon, title, short description and a switch.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: Icon(icon, color: theme.colorScheme.primary),
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      value: value,
+      onChanged: onChanged,
+    );
+  }
+}
+
+/// A plain informational row with no control, used in the About section.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: theme.colorScheme.primary),
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
