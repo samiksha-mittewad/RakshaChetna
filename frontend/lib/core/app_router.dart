@@ -9,6 +9,7 @@ import '../screens/incidents/incident_detail_screen.dart';
 import '../screens/incidents/incident_history_screen.dart';
 import '../screens/map/safety_map_screen.dart';
 import '../screens/monitoring/monitoring_screen.dart';
+import '../screens/safe_zones/safe_zones_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../widgets/app_shell.dart';
 
@@ -34,6 +35,10 @@ final GoRouter appRouter = GoRouter(
         final IncidentRecord record = state.extra! as IncidentRecord;
         return IncidentDetailScreen(record: record);
       },
+    ),
+    GoRoute(
+      path: '/safe-zones',
+      builder: (context, state) => const SafeZonesScreen(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {

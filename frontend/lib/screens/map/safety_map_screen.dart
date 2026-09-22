@@ -1,28 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/risk_level.dart';
 import '../../mock_data/mock_incidents.dart';
-import '../../mock_data/mock_safe_zones.dart';
 import '../../models/safe_zone.dart';
+import '../../providers/safe_zones_provider.dart';
 import '../../services/risk_grid.dart';
 import 'risk_legend.dart';
 
 /// The dynamic safety heat map from the synopsis (Phase 5): the map is cut
 /// into cells, each cell's risk comes from nearby incidents (worse and more
 /// recent incidents count for more), and old incidents fade over time.
-///
-/// Incidents and safe zones are mock data for now. Later they come from the
-/// backend.
-class SafetyMapScreen extends StatefulWidget {
+/// Safe zones come from safeZonesProvider, so edits made on the Safe Zones
+/// screen appear here immediately. Incidents are mock data for now; later
+/// they come from the backend.
+class SafetyMapScreen extends ConsumerStatefulWidget {
   const SafetyMapScreen({super.key});
 
   @override
-  State<SafetyMapScreen> createState() => _SafetyMapScreenState();
+  ConsumerState<SafetyMapScreen> createState() => _SafetyMapScreenState();
 }
 
-class _SafetyMapScreenState extends State<SafetyMapScreen> {
+class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
   static const RiskGrid _grid = RiskGrid();
   static const LatLng _center = LatLng(18.5204, 73.8567); // Pune
 
@@ -64,9 +66,19 @@ class _SafetyMapScreenState extends State<SafetyMapScreen> {
     final ThemeData theme = Theme.of(context);
     final TextTheme text = theme.textTheme;
     final List<GridCell> cells = _cells;
+    final List<SafeZone> safeZones = ref.watch(safeZonesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Safety map')),
+      appBar: AppBar(
+        title: const Text('Safety map'),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/safe-zones'),
+            icon: const Icon(Icons.shield_outlined),
+            tooltip: 'Manage safe zones',
+          ),
+        ],
+      ),
       body: Stack(
         children: [
           FlutterMap(
@@ -98,7 +110,7 @@ class _SafetyMapScreenState extends State<SafetyMapScreen> {
               ),
               CircleLayer(
                 circles: [
-                  for (final SafeZone zone in mockSafeZones)
+                  for (final SafeZone zone in safeZones)
                     CircleMarker(
                       point: zone.position,
                       radius: zone.radiusMeters,
@@ -111,7 +123,7 @@ class _SafetyMapScreenState extends State<SafetyMapScreen> {
               ),
               MarkerLayer(
                 markers: [
-                  for (final SafeZone zone in mockSafeZones)
+                  for (final SafeZone zone in safeZones)
                     Marker(
                       point: zone.position,
                       width: 130,
