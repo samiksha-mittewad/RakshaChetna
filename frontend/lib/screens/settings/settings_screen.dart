@@ -125,28 +125,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ],
                 ),
-                _SettingsSection(
-                  title: 'Privacy',
-                  children: [
-                    _SwitchRow(
-                      icon: Icons.folder_shared_outlined,
-                      title: 'Share evidence with trusted contacts',
-                      subtitle:
-                          'Let contacts view recordings from your incidents',
-                      value: _shareEvidenceWithContacts,
-                      onChanged: (value) => setState(
-                          () => _shareEvidenceWithContacts = value),
-                    ),
-                    _SwitchRow(
-                      icon: Icons.map_outlined,
-                      title: 'Include my incidents on the area heat map',
-                      subtitle: 'Helps other users see area risk near you',
-                      value: _appearOnHeatMap,
-                      onChanged: (value) =>
-                          setState(() => _appearOnHeatMap = value),
-                    ),
-                  ],
-                ),
+                
                 _SettingsSection(
                   title: 'Administration',
                   children: [

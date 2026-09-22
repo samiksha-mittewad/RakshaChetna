@@ -31,11 +31,11 @@ class SimulatorScreen extends ConsumerWidget {
             .reduce((a, b) => a > b ? a : b);
 
     return Scaffold(
-      appBar: AppBar(
+            appBar: AppBar(
         title: const Text('Simulator'),
         actions: [
           IconButton(
-            onPressed: () => context.push('/home'),
+            onPressed: () => context.go('/home'),        // ← go, not push
             icon: const Icon(Icons.home_outlined),
             tooltip: 'Go to Home',
           ),
