@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/risk_level.dart';
 import '../../models/contact.dart';
+import '../../models/incident_record.dart';
 import '../../providers/contacts_provider.dart';
+import '../../providers/incidents_provider.dart';
 import '../../widgets/incident_timeline.dart';
 
 /// The three stages of an emergency.
@@ -15,7 +18,9 @@ enum _Phase { countdown, active, resolved }
 /// Opens when SOS is pressed.
 /// 1. A 10-second countdown so a pressed-by-mistake SOS can be cancelled.
 /// 2. The active alert: location, recording, contacts and a timeline.
-/// 3. The resolved view once the user says they are safe.
+/// 3. The resolved view once the user says they are safe. Ending the alert
+///    saves an IncidentRecord to incidentsProvider, so it shows up in
+///    Incident History.
 ///
 /// Trusted contacts come from contactsProvider (the Contacts screen).
 /// Everything else here is simulated for now; later it reads real data
@@ -35,6 +40,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   int _elapsed = 0;
   Timer? _timer;
 
+  final DateTime _startedAt = DateTime.now();
   final String _incidentId =
       'RC-${DateTime.now().millisecondsSinceEpoch % 100000}';
 
@@ -74,6 +80,20 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
 
   void _endAlert() {
     _timer?.cancel();
+
+    // Save this incident to history (Phase 5: Incident History).
+    final List<Contact> contacts = ref.read(contactsProvider);
+    ref.read(incidentsProvider.notifier).add(
+          IncidentRecord(
+            id: _incidentId,
+            startedAt: _startedAt,
+            endedAt: DateTime.now(),
+            severity: RiskLevel.critical,
+            durationSeconds: _elapsed,
+            contactsNotified: [for (final Contact c in contacts) c.name],
+          ),
+        );
+
     setState(() => _phase = _Phase.resolved);
   }
 

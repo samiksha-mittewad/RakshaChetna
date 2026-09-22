@@ -34,7 +34,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final Color muted = theme.colorScheme.onSurfaceVariant;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('RakshaChetna')),
+      appBar: AppBar(
+        title: const Text('RakshaChetna'),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/incidents'),
+            icon: const Icon(Icons.history),
+            tooltip: 'Incident history',
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
