@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../screens/contacts/contacts_screen.dart';
 import '../screens/emergency/emergency_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/map/safety_map_screen.dart';
@@ -51,11 +52,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/contacts',
-              builder: (context, state) => const ComingSoonScreen(
-                title: 'Trusted contacts',
-                description: 'The people who get your alerts will appear here.',
-                icon: Icons.people_outline,
-              ),
+              builder: (context, state) => const ContactsScreen(),
             ),
           ],
         ),

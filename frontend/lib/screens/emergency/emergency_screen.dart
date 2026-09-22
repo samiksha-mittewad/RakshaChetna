@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
+import '../../models/contact.dart';
+import '../../providers/contacts_provider.dart';
 import '../../widgets/incident_timeline.dart';
 
 /// The three stages of an emergency.
@@ -14,20 +17,18 @@ enum _Phase { countdown, active, resolved }
 /// 2. The active alert: location, recording, contacts and a timeline.
 /// 3. The resolved view once the user says they are safe.
 ///
-/// Everything here is simulated for now. Later it will read real data
+/// Trusted contacts come from contactsProvider (the Contacts screen).
+/// Everything else here is simulated for now; later it reads real data
 /// from the backend.
-class EmergencyScreen extends StatefulWidget {
+class EmergencyScreen extends ConsumerStatefulWidget {
   const EmergencyScreen({super.key});
 
   @override
-  State<EmergencyScreen> createState() => _EmergencyScreenState();
+  ConsumerState<EmergencyScreen> createState() => _EmergencyScreenState();
 }
 
-class _EmergencyScreenState extends State<EmergencyScreen> {
+class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   static const int _countdownSeconds = 10;
-
-  // Placeholder contacts. They move to mock_data when we build Contacts.
-  static const List<String> _contacts = ['Mom', 'Sister', 'Best friend'];
 
   _Phase _phase = _Phase.countdown;
   int _countdown = _countdownSeconds;
@@ -225,6 +226,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
     final Color muted = theme.colorScheme.onSurfaceVariant;
     final bool resolved = _phase == _Phase.resolved;
     final bool notified = resolved || _elapsed >= 2;
+    final List<Contact> contacts = ref.watch(contactsProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -302,25 +304,35 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                for (final String name in _contacts) ...[
-                  _InfoTile(
-                    icon: Icons.person_outline,
-                    title: name,
-                    subtitle: notified ? 'Alert delivered' : 'Sending alert',
-                    trailing: notified
-                        ? const Icon(
-                            Icons.check_circle,
-                            size: 22,
-                            color: AppColors.riskLow,
-                          )
-                        : const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                  ),
-                  const Divider(),
-                ],
+                if (contacts.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      'No trusted contacts added yet. Add some from the '
+                      'Contacts tab.',
+                      style: text.bodyMedium?.copyWith(color: muted),
+                    ),
+                  )
+                else
+                  for (final Contact contact in contacts) ...[
+                    _InfoTile(
+                      icon: Icons.person_outline,
+                      title: contact.name,
+                      subtitle: notified ? 'Alert delivered' : 'Sending alert',
+                      trailing: notified
+                          ? const Icon(
+                              Icons.check_circle,
+                              size: 22,
+                              color: AppColors.riskLow,
+                            )
+                          : const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                    ),
+                    const Divider(),
+                  ],
                 const SizedBox(height: 24),
                 Text(
                   'What is happening',
