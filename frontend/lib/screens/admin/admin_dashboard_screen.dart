@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/risk_level.dart';
+import '../../models/feedback.dart';
 import '../../models/incident_record.dart';
+import '../../providers/feedback_provider.dart';
 import '../../providers/incidents_provider.dart';
 import 'admin_analytics.dart';
 import 'admin_widgets.dart';
@@ -84,7 +86,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 }
 
 // ---------------------------------------------------------------------------
-// Sidebar
+// Sidebar (unchanged from before)
 // ---------------------------------------------------------------------------
 
 class _AdminSidebar extends StatelessWidget {
@@ -204,8 +206,7 @@ class _SidebarItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
                 Icon(
@@ -220,8 +221,7 @@ class _SidebarItem extends StatelessWidget {
                   child: Text(
                     label,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
                           ? theme.colorScheme.primary
                           : theme.colorScheme.onSurface,
@@ -238,7 +238,7 @@ class _SidebarItem extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Overview
+// Overview (unchanged)
 // ---------------------------------------------------------------------------
 
 class _OverviewSection extends StatelessWidget {
@@ -350,8 +350,7 @@ class _OverviewSection extends StatelessWidget {
                 )
               : Column(
                   children: [
-                    for (final IncidentRecord record
-                        in all.take(5).toList())
+                    for (final IncidentRecord record in all.take(5).toList())
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
@@ -395,7 +394,7 @@ class _OverviewSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Incidents table
+// Incidents table (unchanged)
 // ---------------------------------------------------------------------------
 
 class _IncidentsSection extends StatelessWidget {
@@ -566,7 +565,7 @@ class _IncidentsSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Analytics
+// Analytics (unchanged)
 // ---------------------------------------------------------------------------
 
 class _AnalyticsSection extends StatelessWidget {
@@ -582,7 +581,6 @@ class _AnalyticsSection extends StatelessWidget {
         ? 0
         : bySeverity.values.reduce((a, b) => a > b ? a : b);
 
-    // Bucket incidents into the last 7 days (day 0 = today).
     final List<int> last7 = List<int>.filled(7, 0);
     final DateTime now = DateTime.now();
     for (final IncidentRecord record in all) {
@@ -638,7 +636,7 @@ class _AnalyticsSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Areas
+// Areas (unchanged)
 // ---------------------------------------------------------------------------
 
 class _AreasSection extends StatelessWidget {
@@ -649,9 +647,6 @@ class _AreasSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-
-    // Group by severity as a simple area summary. Real heat-map summary
-    // would come from RiskGrid, but this is enough for the dashboard.
     final Map<RiskLevel, int> bySeverity =
         countBySeverity(all.map((r) => r.severity));
 
@@ -714,43 +709,33 @@ class _AreasSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Feedback
+// Feedback — now reads real data from feedbackProvider
 // ---------------------------------------------------------------------------
 
-class _FeedbackSection extends StatelessWidget {
+class _FeedbackSection extends ConsumerWidget {
   const _FeedbackSection();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
+final List<UserFeedback> all = ref.watch(feedbackProvider);
 
-    // Mock feedback matching the synopsis (Phase 5).
-    final List<({String user, int stars, String comment, String date})> items = [
-      (
-        user: 'Anon-2412',
-        stars: 5,
-        comment: 'Alert reached my sister within seconds. Very reassuring.',
-        date: '3 days ago',
-      ),
-      (
-        user: 'Anon-1043',
-        stars: 4,
-        comment: 'Good, but I wish the voice check was less sensitive.',
-        date: '5 days ago',
-      ),
-      (
-        user: 'Anon-7781',
-        stars: 3,
-        comment: 'False alarm triggered while running. The context helped.',
-        date: '1 week ago',
-      ),
-      (
-        user: 'Anon-5502',
-        stars: 5,
-        comment: 'The heat map is exactly what I wanted before walking home.',
-        date: '2 weeks ago',
-      ),
-    ];
+    // Average rating.
+    final double avg = all.isEmpty
+        ? 0
+        : all.map((f) => f.stars).reduce((a, b) => a + b) / all.length;
+
+    // Counts per star rating (1..5).
+    final Map<int, int> byStars = {for (int i = 1; i <= 5; i++) i: 0};
+// AFTER:
+for (final UserFeedback f in all) {
+  byStars[f.stars] = (byStars[f.stars] ?? 0) + 1;
+}
+
+
+    final int maxCount = byStars.values.isEmpty
+        ? 0
+        : byStars.values.reduce((a, b) => a > b ? a : b);
 
     return ListView(
       padding: const EdgeInsets.all(28),
@@ -763,73 +748,103 @@ class _FeedbackSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Quick ratings collected after each resolved incident.',
+          'Ratings collected after each resolved incident.',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 20),
+        GridView.count(
+          crossAxisCount: 3,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: 2.2,
+          children: [
+            AdminStatCard(
+              label: 'Total ratings',
+              value: '${all.length}',
+              icon: Icons.star_outline,
+            ),
+            AdminStatCard(
+              label: 'Average rating',
+              value: all.isEmpty ? '—' : avg.toStringAsFixed(1),
+              icon: Icons.star,
+              color: const Color(0xFFF2A900),
+              caption: all.isEmpty ? null : 'out of 5',
+            ),
+            AdminStatCard(
+              label: '5-star ratings',
+              value: '${byStars[5] ?? 0}',
+              icon: Icons.thumb_up_alt_outlined,
+              color: RiskLevel.low.color,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
         AdminSection(
-          title: 'Recent ratings',
-          subtitle: '${items.length} shown',
+          title: 'Rating breakdown',
+          subtitle: 'How many users picked each star rating.',
           child: Column(
             children: [
-              for (final item in items)
+              for (int i = 5; i >= 1; i--)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor:
-                            theme.colorScheme.primary.withValues(alpha: 0.15),
-                        child: Text(
-                          item.user.substring(item.user.length - 2),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      SizedBox(
+                        width: 60,
+                        child: Row(
+                          children: [
+                            Text(
+                              '$i',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.star,
+                                size: 16, color: Color(0xFFF2A900)),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Stack(
                           children: [
-                            Row(
-                              children: [
-                                Text(
-                                  item.user,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Row(
-                                  children: [
-                                    for (int i = 0; i < item.stars; i++)
-                                      const Icon(
-                                        Icons.star,
-                                        size: 14,
-                                        color: Color(0xFFF2A900),
-                                      ),
-                                  ],
-                                ),
-                              ],
+                            Container(
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              item.comment,
-                              style: theme.textTheme.bodyMedium,
+                            FractionallySizedBox(
+                              widthFactor: maxCount == 0
+                                  ? 0
+                                  : (byStars[i]! / maxCount).clamp(0.0, 1.0),
+                              child: Container(
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF2A900),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      Text(
-                        item.date,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 32,
+                        child: Text(
+                          '${byStars[i] ?? 0}',
+                          textAlign: TextAlign.right,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -837,6 +852,92 @@ class _FeedbackSection extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+        const SizedBox(height: 20),
+        AdminSection(
+          title: 'Recent comments',
+          subtitle: all.isEmpty ? 'Nothing yet' : '${all.length} total',
+          child: all.isEmpty
+              ? Text(
+                  'No feedback has been submitted yet.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                )
+              : Column(
+                  children: [
+                    // AFTER:
+                    for (final UserFeedback f in all.take(10))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: theme.colorScheme.primary
+                                  .withValues(alpha: 0.15),
+                              child: Icon(
+                                Icons.person_outline,
+                                size: 18,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Incident ${f.incidentId}',
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Row(
+                                        children: [
+                                          for (int i = 0; i < f.stars; i++)
+                                            const Icon(
+                                              Icons.star,
+                                              size: 14,
+                                              color: Color(0xFFF2A900),
+                                            ),
+                                          for (int i = f.stars; i < 5; i++)
+                                            Icon(
+                                              Icons.star_border,
+                                              size: 14,
+                                              color: theme
+                                                  .colorScheme.onSurfaceVariant,
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  if (f.comment.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      f.comment,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            Text(
+                              _relativeTime(f.createdAt),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
         ),
       ],
     );
@@ -865,4 +966,22 @@ String _formatDuration(int seconds) {
   final int remaining = seconds % 60;
   if (minutes == 0) return '${remaining}s';
   return '${minutes}m ${remaining}s';
+}
+
+String _relativeTime(DateTime when) {
+  final Duration diff = DateTime.now().difference(when);
+  if (diff.inDays >= 7) {
+    final int weeks = diff.inDays ~/ 7;
+    return '$weeks week${weeks == 1 ? '' : 's'} ago';
+  }
+  if (diff.inDays >= 1) {
+    return '${diff.inDays} day${diff.inDays == 1 ? '' : 's'} ago';
+  }
+  if (diff.inHours >= 1) {
+    return '${diff.inHours} hour${diff.inHours == 1 ? '' : 's'} ago';
+  }
+  if (diff.inMinutes >= 1) {
+    return '${diff.inMinutes} min ago';
+  }
+  return 'just now';
 }

@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_colors.dart';
+import '../../models/feedback.dart';
 import '../../models/incident_record.dart';
+import '../../providers/feedback_provider.dart';
 import '../../providers/incidents_provider.dart';
+import '../../widgets/feedback_sheet.dart';
 import '../../widgets/incident_timeline.dart';
 
 /// Full detail for one past incident: what happened, who was notified,
-/// and a note about the record being tamper-resistant (Phase 4:
-/// Immutable/Tamper-Resistant Storage). Reached from Incident History.
+/// a note about the record being tamper-resistant, and (Phase 5) a
+/// place to rate what happened. The rating feeds the Admin Dashboard.
 class IncidentDetailScreen extends ConsumerWidget {
   const IncidentDetailScreen({super.key, required this.record});
 
@@ -34,8 +37,6 @@ class IncidentDetailScreen extends ConsumerWidget {
     return '${minutes}m ${remaining}s';
   }
 
-  /// A short made-up hash, just to visualise the idea of a tamper-resistant
-  /// record. A real backend would compute this from the actual data.
   String _mockHash() {
     final int value = record.id.hashCode ^
         record.startedAt.millisecondsSinceEpoch ^
@@ -43,11 +44,41 @@ class IncidentDetailScreen extends ConsumerWidget {
     return value.toRadixString(16).padLeft(8, '0').substring(0, 8);
   }
 
+  Future<void> _rate(BuildContext context, WidgetRef ref) async {
+    final List<UserFeedback> existing =
+    ref.read(feedbackForIncidentProvider(record.id));
+final UserFeedback? latest = existing.isEmpty ? null : existing.first;
+
+    final result = await showFeedbackSheet(
+      context,
+      incidentId: record.id,
+      initialStars: latest?.stars ?? 0,
+      initialComment: latest?.comment ?? '',
+    );
+    if (result == null) return;
+
+    ref.read(feedbackProvider.notifier).add(
+          incidentId: record.id,
+          stars: result.stars,
+          comment: result.comment,
+        );
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Thanks — your feedback was saved.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final TextTheme text = theme.textTheme;
     final Color muted = theme.colorScheme.onSurfaceVariant;
+
+    final List<UserFeedback> feedback =
+    ref.watch(feedbackForIncidentProvider(record.id));
+final UserFeedback? latest = feedback.isEmpty ? null : feedback.first;
 
     return Scaffold(
       appBar: AppBar(title: Text('Incident ${record.id}')),
@@ -144,7 +175,8 @@ class IncidentDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 IncidentTimeline(
                   steps: const [
-                    TimelineStep(title: 'Detected', state: TimelineStepState.done),
+                    TimelineStep(
+                        title: 'Detected', state: TimelineStepState.done),
                     TimelineStep(
                         title: 'Risk escalated', state: TimelineStepState.done),
                     TimelineStep(
@@ -152,7 +184,8 @@ class IncidentDetailScreen extends ConsumerWidget {
                         state: TimelineStepState.done),
                     TimelineStep(
                         title: 'Response started', state: TimelineStepState.done),
-                    TimelineStep(title: 'Resolved', state: TimelineStepState.done),
+                    TimelineStep(
+                        title: 'Resolved', state: TimelineStepState.done),
                   ],
                 ),
                 const Divider(height: 32),
@@ -169,10 +202,132 @@ class IncidentDetailScreen extends ConsumerWidget {
                         .setFalseAlarm(record.id, value);
                   },
                 ),
+                const Divider(height: 32),
+
+                // ---- Feedback section (Phase 5) ----
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Your feedback',
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (latest != null)
+                      TextButton.icon(
+                        onPressed: () => _rate(context, ref),
+                        icon: const Icon(Icons.edit, size: 18),
+                        label: const Text('Update'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (latest == null)
+                  _FeedbackPrompt(onTap: () => _rate(context, ref))
+                else
+                  _FeedbackCard(feedback: latest),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FeedbackPrompt extends StatelessWidget {
+  const _FeedbackPrompt({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'How did this go?',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'A quick rating helps improve detection for everyone.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onTap,
+            icon: const Icon(Icons.star_outline),
+            label: const Text('Rate this incident'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeedbackCard extends StatelessWidget {
+  const _FeedbackCard({required this.feedback});
+
+  final UserFeedback feedback;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (int i = 1; i <= 5; i++)
+                Icon(
+                  i <= feedback.stars ? Icons.star : Icons.star_border,
+                  size: 22,
+                  color: i <= feedback.stars
+                      ? const Color(0xFFF2A900)
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              const Spacer(),
+              Text(
+                'Saved',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          if (feedback.comment.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              feedback.comment,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ],
       ),
     );
   }
