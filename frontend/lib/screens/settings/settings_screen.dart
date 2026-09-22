@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../providers/theme_mode_provider.dart';
 
@@ -15,7 +16,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  // Simulated permission and privacy switches.
   bool _locationPermission = true;
   bool _microphonePermission = true;
   bool _cameraPermission = true;
@@ -134,8 +134,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       subtitle:
                           'Let contacts view recordings from your incidents',
                       value: _shareEvidenceWithContacts,
-                      onChanged: (value) =>
-                          setState(() => _shareEvidenceWithContacts = value),
+                      onChanged: (value) => setState(
+                          () => _shareEvidenceWithContacts = value),
                     ),
                     _SwitchRow(
                       icon: Icons.map_outlined,
@@ -144,6 +144,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       value: _appearOnHeatMap,
                       onChanged: (value) =>
                           setState(() => _appearOnHeatMap = value),
+                    ),
+                  ],
+                ),
+                _SettingsSection(
+                  title: 'Administration',
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.dashboard_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: const Text('Open Admin Dashboard'),
+                      subtitle: const Text(
+                        'Wide safety-analytics view (desktop-style)',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/admin'),
                     ),
                   ],
                 ),
@@ -166,7 +184,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-/// A titled group of settings rows, with a card around them.
 class _SettingsSection extends StatelessWidget {
   const _SettingsSection({required this.title, required this.children});
 
@@ -212,7 +229,6 @@ class _SettingsSection extends StatelessWidget {
   }
 }
 
-/// One row with an icon, title, short description and a switch.
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     required this.icon,
@@ -251,7 +267,6 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
-/// A plain informational row with no control, used in the About section.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,

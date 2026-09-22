@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/incident_record.dart';
+import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/contacts/contacts_screen.dart';
 import '../screens/emergency/emergency_screen.dart';
 import '../screens/home/home_screen.dart';
@@ -39,6 +40,11 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/safe-zones',
       builder: (context, state) => const SafeZonesScreen(),
+    ),
+    // Admin dashboard: wide, desktop-style layout, sits outside the tabs.
+    GoRoute(
+      path: '/admin',
+      builder: (context, state) => const AdminDashboardScreen(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
