@@ -165,13 +165,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ],
                 ),
-                _SettingsSection(
-                  title: 'About',
+                                _SettingsSection(
+                  title: 'Developer tools',
                   children: [
-                    const _InfoRow(
-                      icon: Icons.info_outline,
-                      title: 'RakshaChetna',
-                      subtitle: 'Version 0.1.0 (frontend preview)',
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.dashboard_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: const Text('Open Admin Dashboard'),
+                      subtitle: const Text(
+                        'Wide safety-analytics view (desktop-style)',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/admin'),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.science_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: const Text('Open Simulator'),
+                      subtitle: const Text(
+                        'Force scenarios to test the Smart Safety Brain',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/simulator'),
                     ),
                   ],
                 ),

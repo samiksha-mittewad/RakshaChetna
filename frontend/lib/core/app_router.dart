@@ -12,14 +12,12 @@ import '../screens/map/safety_map_screen.dart';
 import '../screens/monitoring/monitoring_screen.dart';
 import '../screens/safe_zones/safe_zones_screen.dart';
 import '../screens/settings/settings_screen.dart';
+import '../screens/simulator/simulator_screen.dart';
 import '../widgets/app_shell.dart';
 
-/// All the app's screens and their addresses.
-/// Each tab is a "branch", so it remembers where you were when you switch tabs.
 final GoRouter appRouter = GoRouter(
   initialLocation: '/home',
   routes: [
-    // Full-screen: sits outside the tabs, so there is no bottom bar.
     GoRoute(
       path: '/emergency',
       builder: (context, state) => const EmergencyScreen(),
@@ -31,8 +29,6 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/incidents/detail',
       builder: (context, state) {
-        // The incident record is passed directly rather than encoded in the
-        // URL, since it is not something the user would type or bookmark.
         final IncidentRecord record = state.extra! as IncidentRecord;
         return IncidentDetailScreen(record: record);
       },
@@ -41,10 +37,13 @@ final GoRouter appRouter = GoRouter(
       path: '/safe-zones',
       builder: (context, state) => const SafeZonesScreen(),
     ),
-    // Admin dashboard: wide, desktop-style layout, sits outside the tabs.
     GoRoute(
       path: '/admin',
       builder: (context, state) => const AdminDashboardScreen(),
+    ),
+    GoRoute(
+      path: '/simulator',
+      builder: (context, state) => const SimulatorScreen(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {

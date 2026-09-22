@@ -1,42 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/risk_level.dart';
+import '../../models/scenario.dart';
+import '../../providers/simulator_state.dart';
 import '../../widgets/risk_gauge.dart';
 import '../../widgets/sos_button.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  RiskLevel _level = RiskLevel.low;
-
-  // Temporary demo scores. Later these come from the backend / simulator.
-  static const Map<RiskLevel, double> _demoScores = {
-    RiskLevel.low: 12.0,
-    RiskLevel.medium: 38.0,
-    RiskLevel.high: 65.0,
-    RiskLevel.critical: 90.0,
-  };
-
-  void _openEmergency() {
+  void _openEmergency(BuildContext context) {
     context.push('/emergency');
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final TextTheme text = theme.textTheme;
     final Color muted = theme.colorScheme.onSurfaceVariant;
+
+    final RiskAssessment assessment = ref.watch(simulatorAssessmentProvider);
+    final RiskLevel level = assessment.level;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('RakshaChetna'),
         actions: [
+          IconButton(
+            onPressed: () => context.push('/simulator'),
+            icon: const Icon(Icons.science_outlined),
+            tooltip: 'Simulator',
+          ),
           IconButton(
             onPressed: () => context.push('/incidents'),
             icon: const Icon(Icons.history),
@@ -47,7 +43,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            // Keeps the layout phone-sized when you run it in Chrome.
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -66,13 +61,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 24),
                 Center(
                   child: RiskGauge(
-                    score: _demoScores[_level]!,
-                    level: _level,
+                    score: assessment.score,
+                    level: level,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  _level.message,
+                  level.message,
                   textAlign: TextAlign.center,
                   style: text.titleMedium,
                 ),
@@ -86,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const _StatusRow(
                   icon: Icons.favorite_border,
                   label: 'Heart rate',
-                  value: 'Not connected',
+                  value: 'Simulated',
                 ),
                 const Divider(),
                 const _StatusRow(
@@ -101,26 +96,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   value: 'Online',
                 ),
                 const SizedBox(height: 32),
-                Center(child: SosButton(onPressed: _openEmergency)),
-                const SizedBox(height: 32),
+                Center(child: SosButton(onPressed: () => _openEmergency(context))),
+                const SizedBox(height: 24),
                 Text(
-                  'Demo: try a risk level',
+                  'Demo: force a scenario',
                   style: text.labelLarge?.copyWith(color: muted),
                 ),
                 const SizedBox(height: 8),
-                SegmentedButton<RiskLevel>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final RiskLevel level in RiskLevel.values)
-                      ButtonSegment<RiskLevel>(
-                        value: level,
-                        label: Text(level.label),
-                      ),
-                  ],
-                  selected: {_level},
-                  onSelectionChanged: (Set<RiskLevel> selection) {
-                    setState(() => _level = selection.first);
-                  },
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/simulator'),
+                    icon: const Icon(Icons.science_outlined),
+                    label: const Text('Open Simulator'),
+                  ),
                 ),
               ],
             ),
@@ -131,7 +120,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// One line of sensor status: icon, name, and current state.
 class _StatusRow extends StatelessWidget {
   const _StatusRow({
     required this.icon,
