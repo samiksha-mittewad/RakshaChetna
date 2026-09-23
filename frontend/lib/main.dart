@@ -6,8 +6,6 @@ import 'core/app_theme.dart';
 import 'providers/theme_mode_provider.dart';
 
 void main() {
-  // ProviderScope is needed for Riverpod, which holds shared app state
-  // such as trusted contacts and the theme mode.
   runApp(const ProviderScope(child: RakshaChetnaApp()));
 }
 
@@ -17,6 +15,7 @@ class RakshaChetnaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeMode themeMode = ref.watch(themeModeProvider);
+    final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
       title: 'RakshaChetna',
@@ -24,7 +23,7 @@ class RakshaChetnaApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      routerConfig: appRouter,
+      routerConfig: router,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../providers/theme_mode_provider.dart';
+import '../../providers/auth_provider.dart';
 
 /// Permissions, offline mode and privacy controls (from Phase 5 of the
 /// synopsis). The theme mode control is fully working; the rest are
@@ -141,6 +142,93 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push('/admin'),
+                    ),
+                  ],
+                ),
+                                _SettingsSection(
+                  title: 'Account',
+                  children: [
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final AuthState auth = ref.watch(authProvider);
+                        final user = auth.user;
+                        if (user == null) {
+                          return const ListTile(
+                            title: Text('Not signed in'),
+                          );
+                        }
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primary,
+                            foregroundColor:
+                                Theme.of(context).colorScheme.onPrimary,
+                            child: Text(
+                              user.firstName.isEmpty
+                                  ? '?'
+                                  : user.firstName[0].toUpperCase(),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            user.name,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(user.email),
+                        );
+                      },
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.logout,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      title: Text(
+                        'Sign out',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onTap: () async {
+                        final bool? confirmed =
+                            await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Sign out?'),
+                            content: const Text(
+                              'Your monitoring will stop until you sign '
+                              'back in. Trusted contacts and incident '
+                              'history will be preserved.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.of(context).pop(false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () =>
+                                    Navigator.of(context).pop(true),
+                                child: const Text('Sign out'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed == true) {
+                          await ref
+                              .read(authProvider.notifier)
+                              .signOut();
+                          // The router redirect will take over.
+                        }
+                      },
                     ),
                   ],
                 ),
