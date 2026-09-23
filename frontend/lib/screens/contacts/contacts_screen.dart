@@ -66,6 +66,7 @@ class ContactsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Trusted contacts')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-contact-fab',                       // ← add this
         onPressed: () => _addContact(context, ref),
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Add contact'),

@@ -4,6 +4,8 @@ import '../../core/app_colors.dart';
 import '../../core/risk_level.dart';
 
 /// A single number card used at the top of the dashboard, e.g. "12 incidents".
+/// The card auto-sizes to its content and never overflows, regardless of the
+/// grid cell's width/height.
 class AdminStatCard extends StatelessWidget {
   const AdminStatCard({
     super.key,
@@ -26,7 +28,7 @@ class AdminStatCard extends StatelessWidget {
     final Color accent = color ?? theme.colorScheme.primary;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
@@ -34,48 +36,62 @@ class AdminStatCard extends StatelessWidget {
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 170, // natural width; FittedBox shrinks if the cell is smaller
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 18, color: accent),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(icon, size: 16, color: accent),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+              const SizedBox(height: 8),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (caption != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  caption!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          if (caption != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              caption!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -169,7 +185,9 @@ class SeverityChip extends StatelessWidget {
       ),
       child: Text(
         level.label,
-        style: (compact ? theme.textTheme.labelSmall : theme.textTheme.labelMedium)
+        style: (compact
+                ? theme.textTheme.labelSmall
+                : theme.textTheme.labelMedium)
             ?.copyWith(
           color: level.textColor(theme.brightness),
           fontWeight: FontWeight.w700,
@@ -297,7 +315,10 @@ class IncidentTableRow extends StatelessWidget {
               flex: 2,
               child: Text(when, style: theme.textTheme.bodyMedium),
             ),
-            SizedBox(width: 100, child: SeverityChip(level: level, compact: true)),
+            SizedBox(
+              width: 100,
+              child: SeverityChip(level: level, compact: true),
+            ),
             SizedBox(
               width: 90,
               child: Text(duration, style: theme.textTheme.bodyMedium),

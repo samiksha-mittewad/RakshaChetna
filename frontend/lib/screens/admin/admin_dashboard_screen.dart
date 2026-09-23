@@ -281,7 +281,7 @@ class _OverviewSection extends StatelessWidget {
           mainAxisSpacing: 16,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.6,
+          childAspectRatio: 1.8,
           children: [
             AdminStatCard(
               label: 'Total incidents',
@@ -760,7 +760,7 @@ for (final UserFeedback f in all) {
           mainAxisSpacing: 16,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 2.2,
+          childAspectRatio: 2.4,
           children: [
             AdminStatCard(
               label: 'Total ratings',

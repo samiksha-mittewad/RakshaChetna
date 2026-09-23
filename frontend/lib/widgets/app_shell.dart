@@ -27,6 +27,7 @@ class AppShell extends StatelessWidget {
       floatingActionButton: onHome
           ? null
           : FloatingActionButton.extended(
+            heroTag: 'sos-fab',     
               onPressed: () => context.push('/emergency'),
               backgroundColor: AppColors.riskCritical,
               foregroundColor: Colors.white,
