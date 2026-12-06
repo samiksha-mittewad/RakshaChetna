@@ -90,8 +90,9 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val monitoring by model.monitoring.collectAsStateWithLifecycle()
-    val sensors by model.sensors.collectAsStateWithLifecycle()
+    val session by model.monitoringState.collectAsStateWithLifecycle()
+    val monitoring = session.status
+    val sensors = session.snapshot.motion.mapValues { it.value.status }
     val localContacts by model.contacts.collectAsStateWithLifecycle()
     LaunchedEffect(auth.contactOwner, auth.busy) {
         if (auth.contactOwner != null && !auth.busy) account.refreshContacts()
@@ -177,10 +178,12 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
             }
             composable(Tab.Home.name) {
                 var showEmergency by rememberSaveable { mutableStateOf(false) }
+                val risk = session.risk
                 DashboardScreen(
                     status = monitoring,
+                    notice = session.message,
                     sensors = sensors,
-                    risk = model.risk,
+                    risk = risk,
                     contactCount = localContacts.size,
                     contactsOnDevice = auth.contactOwner == null,
                     onToggle = model::toggleMonitoring,
@@ -191,19 +194,27 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
                 if (showEmergency) EmergencyDialog { showEmergency = false }
             }
             composable(Tab.Monitor.name) {
-                val snapshot by model.sensorSnapshots.collectAsStateWithLifecycle()
+                val snapshot = session.snapshot
+                val detections by model.detections.collectAsStateWithLifecycle()
+                val risk = session.risk
                 MonitoringScreen(
                     monitoring,
                     snapshot,
+                    notice = session.message,
                     onToggle = model::toggleMonitoring,
                     onLocation = model::setLocationMonitoring,
-                    onMicrophone = model::setMicrophoneMonitoring
+                    onMicrophone = model::setMicrophoneMonitoring,
+                    detections = detections,
+                    risk = risk,
+                    onClassifyText = model::classifyEmergencyText,
+                    onClearText = model::clearTextDetection
                 )
             }
             composable(Tab.Map.name) { HeatMapScreen() }
             composable(Tab.Profile.name) {
                 ProfileScreen(
-                    appearance, model::setAppearance, { open(Contacts) }, { open(History) }, { open(Login) }
+                    appearance, model::setAppearance, { open(Contacts) }, { open(History) }, { open(Login) },
+                    session, model::toggleMonitoring, { open(Tab.Monitor.name) }
                 )
             }
             composable(Contacts) {

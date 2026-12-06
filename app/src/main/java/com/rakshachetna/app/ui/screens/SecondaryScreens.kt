@@ -51,10 +51,20 @@ internal fun ProfileScreen(
     onAppearance: (Appearance) -> Unit,
     onContacts: () -> Unit,
     onHistory: () -> Unit,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
+    monitoring: com.rakshachetna.app.services.MonitoringState,
+    onToggle: () -> Unit,
+    onMonitor: () -> Unit
 ) {
     SafetyPage {
         PageHeading("Profile & settings")
+        MonitoringPanel(monitoring.status, onToggle, monitoring.message)
+        SafetyPanel {
+            PanelTitle("Monitoring permissions")
+            SupportingText("Location and microphone are optional per session. For signal availability, battery status and permission controls, open Monitor.")
+            Text("Experimental risk · ${monitoring.risk.assessment.level.label}")
+            TextButton(onClick = onMonitor) { Text("Open Monitor") }
+        }
         SafetyPanel {
             PanelTitle("Appearance")
             androidx.compose.foundation.layout.Column(Modifier.selectableGroup()) {

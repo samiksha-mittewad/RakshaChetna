@@ -23,6 +23,10 @@ internal class AndroidMotionSensors(context: Context) : SensorEventListener {
         Reading<MotionVector>(if (sensor == null) SensorStatus.Unavailable else SensorStatus.Ready)
     }
     private val latest = idle.toMutableMap()
+    private val analysisBuffers = MotionSensor.entries.associateWith { ArrayDeque<Sample<MotionVector>>() }
+
+    fun analysisSamples(): Map<MotionSensor, List<Sample<MotionVector>>> =
+        analysisBuffers.mapValues { (_, buffer) -> buffer.toList() }
     private var registeredAt = 0L
 
     fun readings(): Map<MotionSensor, Reading<MotionVector>> = latest.toMap()
@@ -42,6 +46,7 @@ internal class AndroidMotionSensors(context: Context) : SensorEventListener {
     fun stop() {
         manager?.unregisterListener(this)
         latest.putAll(idle)
+        analysisBuffers.values.forEach { it.clear() }
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -53,7 +58,16 @@ internal class AndroidMotionSensors(context: Context) : SensorEventListener {
         ) return
         val (x, y, z) = event.values
         if (x.isFinite() && y.isFinite() && z.isFinite()) {
-            latest[kind] = Reading(SensorStatus.Receiving, Sample(MotionVector(x, y, z), event.timestamp))
+            val sample = Sample(MotionVector(x, y, z), event.timestamp)
+            latest[kind] = Reading(SensorStatus.Receiving, sample)
+            val buffer = analysisBuffers.getValue(kind)
+            val last = buffer.lastOrNull()
+            if (last == null || event.timestamp - last.elapsedNanos >= 20_000_000) {
+                buffer.addLast(sample)
+                while (buffer.size > 300 || event.timestamp - buffer.first().elapsedNanos > 5_500_000_000) {
+                    buffer.removeFirst()
+                }
+            }
         }
     }
 

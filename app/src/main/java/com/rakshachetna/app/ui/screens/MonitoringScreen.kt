@@ -29,11 +29,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
+import com.rakshachetna.app.domain.model.DetectionResult
 import com.rakshachetna.app.domain.model.MotionSensor
 import com.rakshachetna.app.domain.model.MotionVector
 import com.rakshachetna.app.domain.model.Reading
 import com.rakshachetna.app.domain.model.Sample
 import com.rakshachetna.app.domain.model.SensorSnapshot
+import com.rakshachetna.app.domain.model.RiskSessionState
+import com.rakshachetna.app.ui.components.RiskAssessmentPanel
 import com.rakshachetna.app.domain.model.SensorStatus
 import com.rakshachetna.app.sensors.OptionalSensor
 import com.rakshachetna.app.sensors.hasPermission
@@ -52,9 +55,14 @@ import java.util.Locale
 internal fun MonitoringScreen(
     status: MonitoringStatus,
     snapshot: SensorSnapshot,
+    notice: String?,
     onToggle: () -> Unit,
     onLocation: (Boolean) -> Unit,
-    onMicrophone: (Boolean) -> Unit
+    onMicrophone: (Boolean) -> Unit,
+    detections: List<DetectionResult>,
+    risk: RiskSessionState,
+    onClassifyText: (String) -> Unit,
+    onClearText: () -> Unit
 ) {
     val context = LocalContext.current
     val activity = remember(context) {
@@ -95,7 +103,9 @@ internal fun MonitoringScreen(
 
     SafetyPage {
         PageHeading("Live monitoring", "Sensor readings stay on this device and clear when monitoring stops.")
-        MonitoringPanel(status, onToggle)
+        MonitoringPanel(status, onToggle, notice)
+        RiskAssessmentPanel(risk)
+        DetectionPanel(detections, onClassifyText, onClearText)
         snapshot.capturedAt?.let { SupportingText("Snapshot updated ${localTime(it)}") }
         snapshot.motion.forEach { (sensor, reading) ->
             val units = if (sensor == MotionSensor.Accelerometer) "m/s²" else "rad/s"
@@ -156,6 +166,9 @@ internal fun MonitoringScreen(
                 Text("Bluetooth · ${bluetooth.sample?.value?.label("On", "Off") ?: bluetooth.status.label}")
                 if (bluetooth.status == SensorStatus.PermissionRequired) {
                     OutlinedButton(onClick = { consent = OptionalSensor.Bluetooth }) { Text("Allow Bluetooth status") }
+                }
+                if ((device.batteryPercent ?: 100) <= 15 && device.charging == false) {
+                    SupportingText("Low battery. Android may limit monitoring. Charge the phone or stop to conserve power.")
                 }
                 Text("Battery · ${device.batteryPercent?.let { "$it%" } ?: "Unavailable"}")
                 Text("Charging · ${device.charging.label("Yes", "No")}")

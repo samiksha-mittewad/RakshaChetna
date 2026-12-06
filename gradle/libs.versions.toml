@@ -6,7 +6,7 @@ junitVersion = "1.1.5"
 espressoCore = "3.5.1"
 lifecycleRuntimeKtx = "2.6.1"
 activityCompose = "1.8.0"
-kotlin = "2.2.10"
+kotlin = "2.4.0"
 composeBom = "2026.02.01"
 navigation = "2.10.2"
 lifecycleCompose = "2.10.0"
@@ -16,7 +16,10 @@ supabase = "3.3.0"
 ktor = "3.3.3"
 serialization = "1.9.0"
 
+litert = "2.3.0"
+
 [libraries]
+litert-cpu = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 supabase-auth = { module = "io.github.jan-tennert.supabase:auth-kt", version.ref = "supabase" }
 supabase-postgrest = { module = "io.github.jan-tennert.supabase:postgrest-kt", version.ref = "supabase" }
 ktor-android = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }

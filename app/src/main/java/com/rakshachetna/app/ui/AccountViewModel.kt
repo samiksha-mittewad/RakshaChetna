@@ -147,6 +147,7 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
     }
 
     fun logout() = run("The session could not be cleared. Try signing out again.") {
+        com.rakshachetna.app.services.SafetyMonitoringService.stop(getApplication<Application>())
         try {
             if (currentSessionOrNull() != null) signOut()
         } catch (failure: Exception) {

@@ -48,9 +48,40 @@
 - [x] Keep sensor data in memory and preserve manual SOS and authentication.
 - [x] Pass debug build, lint and JVM unit tests. All 10 tests passed, including four sensor tests.
 - [x] Install the sensor-enabled debug build on the realme RMX3999 through Android Studio.
-- [ ] Verify live sensor readings, permission denial and stop cleanup on a physical device. Deployment succeeded on the RMX3999, but RakshaChetna was not in the foreground for runtime checks.
+- [x] Physical sensor checks on the realme RMX3999. Confirmed by the user.
 
-## Phase 6 · Academic demonstration and release review
+## Phase 6 · Intelligent detection
+
+- [x] Add timestamped movement features and heuristic activity, fall, shake and unusual-motion analysis.
+- [x] Bundle the pinned YAMNet model and expose local acoustic classifications during opt-in microphone monitoring.
+- [x] Add rule-based emergency text testing for English, Hindi and Marathi.
+- [x] Expose unified detection results and device context without risk scoring or automatic alerts.
+- [x] Pass debug build, lint and JVM tests. All 19 tests passed, including nine Phase 6 tests.
+- [x] Verify the YAMNet asset checksum and Apache license in the debug APK.
+- [x] Verify YAMNet model loading and CPU inference on an API 37 Android emulator using synthetic input without microphone access.
+- [ ] Validate prototype thresholds on representative, consented real-world data.
+
+## Phase 7 · Context-aware multimodal risk assessment
+
+- [x] Add typed detector evidence, monotonic timestamps and a local Smart Safety Brain.
+- [x] Fuse independent modalities with bounded temporal evidence, expiration, hysteresis and a session-only movement baseline.
+- [x] Show index, level, evidence, coverage, transitions and session trend on Home and Monitor.
+- [x] Keep text testing separate from live risk and preserve the independent SOS dialer.
+- [x] Prepare wearable and verified geographical risk source interfaces.
+- [x] Pass debug build, lint and JVM tests. All 33 tests passed, including 14 Phase 7 tests. The debug Android test APK also assembled.
+- [ ] Validate thresholds, carrying conditions and acoustic false positives with consented real-world data.
+
+## Phase 8 · Continuous background safety monitoring
+
+- [x] Move the existing collection and fusion session into a user-started foreground service.
+- [x] Add private monitoring notification, stop action and per-session optional sensor promotion.
+- [x] Share service state across Home, Monitor and Profile and clear session state on shutdown.
+- [x] Pass debug build, lint and JVM tests. All 35 JVM tests passed and the Android test APK assembled.
+- [x] Verify minimized snapshot updates and notification stop cleanup on the API 37 emulator. The YAMNet inference smoke test also passed.
+- [ ] Verify locked-screen sensor delivery, optional permission loss, rotation, and process death end to end on a physical device.
+- [ ] Measure battery impact and verify device-specific restrictions on the realme RMX3999.
+
+## Phase 9 · Academic demonstration and release review
 
 - [ ] Run instrumented navigation, persistence, accessibility, sensor lifecycle, and failure-state tests on representative API levels.
 - [ ] Verify permissions, data disclosure, backup and transfer, account deletion, and secure configuration.

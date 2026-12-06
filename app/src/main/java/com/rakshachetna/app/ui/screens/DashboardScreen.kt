@@ -1,6 +1,11 @@
 package com.rakshachetna.app.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +26,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.rakshachetna.app.sensors.hasPermission
+import com.rakshachetna.app.services.SafetyMonitoringService
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.rakshachetna.app.domain.model.MotionSensor
 import com.rakshachetna.app.domain.model.SensorStatus
-import com.rakshachetna.app.safetybrain.RiskAssessment
+import com.rakshachetna.app.domain.model.RiskSessionState
+import com.rakshachetna.app.ui.components.RiskAssessmentPanel
 import com.rakshachetna.app.services.MonitoringStatus
 import com.rakshachetna.app.ui.components.BrandMark
 import com.rakshachetna.app.ui.components.PageHeading
@@ -43,8 +53,9 @@ import com.rakshachetna.app.ui.theme.EmergencyRed
 @Composable
 internal fun DashboardScreen(
     status: MonitoringStatus,
+    notice: String?,
     sensors: Map<MotionSensor, SensorStatus>,
-    risk: RiskAssessment,
+    risk: RiskSessionState,
     contactCount: Int,
     contactsOnDevice: Boolean,
     onToggle: () -> Unit,
@@ -58,7 +69,7 @@ internal fun DashboardScreen(
             Text("RakshaChetna", style = MaterialTheme.typography.titleMedium)
         }
         PageHeading("Safety dashboard")
-        MonitoringPanel(status, onToggle)
+        MonitoringPanel(status, onToggle, notice)
         Button(
             onClick = onSos,
             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
@@ -67,15 +78,7 @@ internal fun DashboardScreen(
         ) {
             Text("SOS · Emergency options", style = MaterialTheme.typography.titleMedium)
         }
-        SafetyPanel {
-            PanelTitle("Risk assessment")
-            Text(
-                risk.score?.let { "$it / 100" } ?: "Score unavailable",
-                style = MaterialTheme.typography.headlineSmall
-            )
-            SupportingText("Severity: ${risk.severity ?: "Unassessed"}")
-            SupportingText("Motion readings alone do not assess personal safety.")
-        }
+        RiskAssessmentPanel(risk)
         SensorPanel(sensors)
         SafetyPanel {
             PanelTitle("Trusted contacts")
@@ -99,7 +102,13 @@ internal fun DashboardScreen(
 }
 
 @Composable
-internal fun MonitoringPanel(status: MonitoringStatus, onToggle: () -> Unit) {
+internal fun MonitoringPanel(status: MonitoringStatus, onToggle: () -> Unit, notice: String? = null) {
+    val context = LocalContext.current
+    var notificationBlocked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationBlocked = !granted
+        if (granted) onToggle()
+    }
     val running = status == MonitoringStatus.Listening
     val accent by animateColorAsState(
         if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -127,14 +136,31 @@ internal fun MonitoringPanel(status: MonitoringStatus, onToggle: () -> Unit) {
                 )
             }
             Text(
-                "Runs only while the app is visible. Automatic alerts are unavailable.",
+                "Background monitoring uses a persistent notification. Android or battery restrictions can interrupt it.",
                 style = MaterialTheme.typography.bodyMedium
             )
-            AnimatedVisibility(visible = running) {
-                Text("Monitoring stops when you leave the app.", style = MaterialTheme.typography.labelLarge)
+            if (running) SupportingText("Background session active. Stop here or in the notification.")
+            notice?.let { SupportingText(it) }
+            if (notificationBlocked) {
+                SupportingText("Allow monitoring notifications so you can see and stop the session.")
+                TextButton(onClick = {
+                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                }) { Text("Notification settings") }
             }
             OutlinedButton(
-                onClick = onToggle,
+                onClick = {
+                    when {
+                        running -> onToggle()
+                        Build.VERSION.SDK_INT >= 33 && !context.hasPermission(Manifest.permission.POST_NOTIFICATIONS) ->
+                            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        SafetyMonitoringService.notificationsAllowed(context) -> {
+                            notificationBlocked = false
+                            onToggle()
+                        }
+                        else -> notificationBlocked = true
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(if (running) "Stop monitoring" else "Start monitoring")

@@ -1,3 +1,6 @@
+import java.net.URI
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.Properties
 
 plugins {
@@ -51,7 +54,48 @@ android {
     }
 }
 
+@CacheableTask
+abstract class PrepareYamnetAssets : DefaultTask() {
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun fetch() {
+        val destination = outputDirectory.get().asFile.apply { mkdirs() }
+        download(
+            "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+            "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+            destination.resolve("yamnet.tflite")
+        )
+        download(
+            "https://www.apache.org/licenses/LICENSE-2.0.txt",
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+            destination.resolve("yamnet-LICENSE.txt")
+        )
+    }
+
+    private fun download(url: String, checksum: String, file: File) {
+        val bytes = URI(url).toURL().openConnection().apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+        }.getInputStream().use { it.readNBytes(4_200_001) }
+        check(bytes.size <= 4_200_000 && HexFormat.of().formatHex(
+            MessageDigest.getInstance("SHA-256").digest(bytes)
+        ) == checksum) { "Integrity check failed for ${file.name}" }
+        file.writeBytes(bytes)
+    }
+}
+
+val prepareYamnetAssets = tasks.register<PrepareYamnetAssets>("prepareYamnetAssets") {
+    outputDirectory.set(layout.buildDirectory.dir("generated/yamnet"))
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(prepareYamnetAssets, PrepareYamnetAssets::outputDirectory)
+}
+
 dependencies {
+    implementation(libs.litert.cpu)
     implementation(libs.supabase.auth)
     implementation(libs.supabase.postgrest)
     implementation(libs.ktor.android)

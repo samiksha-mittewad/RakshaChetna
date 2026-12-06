@@ -64,8 +64,4 @@ class MainActivity : ComponentActivity() {
         account.acceptLink(kind, code)
     }
 
-    override fun onStop() {
-        safety.stopMonitoring()
-        super.onStop()
-    }
 }
