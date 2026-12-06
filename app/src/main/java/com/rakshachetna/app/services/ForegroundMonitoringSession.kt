@@ -1,0 +1,147 @@
+package com.rakshachetna.app.services
+
+import android.content.Context
+import android.os.SystemClock
+import com.rakshachetna.app.domain.model.AcousticFeatures
+import com.rakshachetna.app.domain.model.MotionSensor
+import com.rakshachetna.app.domain.model.Reading
+import com.rakshachetna.app.domain.model.SensorSnapshot
+import com.rakshachetna.app.domain.model.SensorStatus
+import com.rakshachetna.app.sensors.AndroidDeviceContext
+import com.rakshachetna.app.sensors.AndroidLocationSensor
+import com.rakshachetna.app.sensors.AndroidMicrophoneSensor
+import com.rakshachetna.app.sensors.AndroidMotionSensors
+import com.rakshachetna.app.sensors.OptionalSensor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.time.Instant
+
+internal enum class MonitoringStatus { Off, Listening }
+
+// A future service can own the same collection contract. This implementation is activity-scoped.
+internal interface SensorMonitoring {
+    val snapshots: StateFlow<SensorSnapshot>
+    fun start()
+    fun stop()
+}
+
+internal class ForegroundMonitoringSession(
+    private val context: Context,
+    private val scope: CoroutineScope
+) : SensorMonitoring {
+    private val motion = AndroidMotionSensors(context)
+    private val location = AndroidLocationSensor(context)
+    private val microphone = AndroidMicrophoneSensor(context)
+    private val device = AndroidDeviceContext(context)
+    private val status = MutableStateFlow(MonitoringStatus.Off)
+    private val frames = MutableStateFlow(idleSnapshot())
+    private val motionStatuses = MutableStateFlow(statuses(frames.value))
+    val monitoring = status.asStateFlow()
+    override val snapshots = frames.asStateFlow()
+    val sensors = motionStatuses.asStateFlow()
+
+    private var sessionJob: Job? = null
+    private var audioJob: Job? = null
+    private var locationEnabled = false
+    private var microphoneEnabled = false
+    private var audio: Reading<AcousticFeatures> = idleAudio()
+
+    fun toggle() {
+        if (status.value == MonitoringStatus.Listening) stop() else start()
+    }
+
+    override fun start() {
+        if (sessionJob != null) return
+        motion.start()
+        device.start()
+        status.value = MonitoringStatus.Listening
+        sessionJob = scope.launch {
+            while (isActive) {
+                publish()
+                delay(200)
+            }
+        }
+    }
+
+    fun setLocation(enabled: Boolean) {
+        if (status.value != MonitoringStatus.Listening) return
+        locationEnabled = enabled && OptionalSensor.Location.granted(context)
+        location.reconcile(locationEnabled)
+        publish()
+    }
+
+    fun setMicrophone(enabled: Boolean) {
+        if (status.value != MonitoringStatus.Listening) return
+        audioJob?.cancel()
+        microphoneEnabled = enabled && OptionalSensor.Microphone.granted(context)
+        audio = if (microphoneEnabled) Reading(SensorStatus.Waiting) else idleAudio()
+        if (microphoneEnabled) {
+            audioJob = scope.launch {
+                microphone.readings().collect { audio = it }
+            }
+        }
+        publish()
+    }
+
+    override fun stop() {
+        sessionJob?.cancel()
+        sessionJob = null
+        audioJob?.cancel()
+        audioJob = null
+        motion.stop()
+        location.stop()
+        device.stop()
+        locationEnabled = false
+        microphoneEnabled = false
+        audio = idleAudio()
+        frames.value = idleSnapshot()
+        motionStatuses.value = statuses(frames.value)
+        status.value = MonitoringStatus.Off
+    }
+
+    private fun publish() {
+        val prior = frames.value
+        val clock = SystemClock.elapsedRealtimeNanos()
+        val deviceSample = prior.device?.takeIf { it.ageMillis(clock)?.let { age -> age < 2_000 } == true }
+            ?: device.sample(clock).also { location.reconcile(locationEnabled) }
+        val now = SystemClock.elapsedRealtimeNanos()
+        val motionFrame = motion.readings().mapValues { (_, latest) -> latest.synchronizedAt(now, 1_500) }
+        val history = motionFrame.mapValues { (sensor, latest) ->
+            val kept = prior.history[sensor].orEmpty().filter { it.ageMillis(now)?.let { age -> age <= 10_000 } == true }
+            val sample = latest.sample
+            if (latest.status == SensorStatus.Receiving && sample != null &&
+                sample.elapsedNanos > (kept.lastOrNull()?.elapsedNanos ?: 0)
+            ) (kept + sample).takeLast(60) else kept
+        }
+        val frame = SensorSnapshot(
+            capturedAt = Instant.now(),
+            elapsedNanos = now,
+            motion = motionFrame,
+            history = history,
+            location = location.reading.synchronizedAt(now, 12_000),
+            microphone = audio.synchronizedAt(now, 2_000),
+            device = deviceSample,
+            locationEnabled = locationEnabled,
+            microphoneEnabled = microphoneEnabled
+        )
+        frames.value = frame
+        motionStatuses.value = statuses(frame)
+    }
+
+    private fun idleAudio(): Reading<AcousticFeatures> =
+        Reading(if (microphone.available) SensorStatus.Ready else SensorStatus.Unavailable)
+
+    private fun idleSnapshot(): SensorSnapshot {
+        location.reconcile(false)
+        return SensorSnapshot(motion = motion.readings(), location = location.reading, microphone = idleAudio())
+    }
+
+    private fun statuses(snapshot: SensorSnapshot): Map<MotionSensor, SensorStatus> =
+        snapshot.motion.mapValues { it.value.status }
+}

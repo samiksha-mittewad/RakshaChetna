@@ -1,47 +1,71 @@
 package com.rakshachetna.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rakshachetna.app.domain.model.Appearance
+import com.rakshachetna.app.ui.AccountViewModel
+import com.rakshachetna.app.ui.SafetyViewModel
+import com.rakshachetna.app.ui.navigation.SafetyNavigation
 import com.rakshachetna.app.ui.theme.RakshaChetnaTheme
 
 class MainActivity : ComponentActivity() {
+    private val safety by lazy { ViewModelProvider(this)[SafetyViewModel::class.java] }
+    private val account by lazy { ViewModelProvider(this)[AccountViewModel::class.java] }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) acceptAuthLink(intent)
         setContent {
-            RakshaChetnaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            val appearance by safety.appearance.collectAsStateWithLifecycle()
+            val dark = when (appearance) {
+                Appearance.System -> isSystemInDarkTheme()
+                Appearance.Light -> false
+                Appearance.Dark -> true
+            }
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
                 }
             }
+            RakshaChetnaTheme(dark) { SafetyNavigation(safety, account) }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        acceptAuthLink(intent)
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    RakshaChetnaTheme {
-        Greeting("Android")
+    private fun acceptAuthLink(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        if (!uri.isHierarchical || uri.scheme != "com.rakshachetna.app" ||
+            uri.encodedAuthority != "auth"
+        ) return
+        val kind = when (uri.encodedPath) {
+            "/confirm" -> "confirm"
+            "/recovery" -> "recovery"
+            else -> return
+        }
+        val code = uri.takeIf { it.fragment == null }?.getQueryParameters("code")?.singleOrNull()
+            ?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,256}")) }
+        setIntent(Intent(Intent.ACTION_MAIN))
+        account.acceptLink(kind, code)
+    }
+
+    override fun onStop() {
+        safety.stopMonitoring()
+        super.onStop()
     }
 }
