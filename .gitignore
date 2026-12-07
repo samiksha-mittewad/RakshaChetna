@@ -1,4 +1,28 @@
+# Virtual environments and secrets
+.venv/
 venv/
-__pycache__/
-*.pyc
 .env
+.env.*
+!.env.example
+!.env.staging.example
+.certs/
+.backups/
+*.dump
+*.backup
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Coverage and generated output
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.log

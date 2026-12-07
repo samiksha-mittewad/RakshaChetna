@@ -1,0 +1,86 @@
+# Phase 8.5 development checklist
+
+## 8.5.1 FastAPI backend foundation
+
+- [x] Verify the backend branch and baseline working tree.
+- [x] Create and populate the local Python 3.14.6 virtual environment.
+- [x] Pin runtime and development dependencies in UTF-8 requirements files.
+- [x] Add typed settings and a placeholder-only environment template.
+- [x] Add versioned liveness and database readiness routes.
+- [x] Prepare PostgreSQL engine lifecycle, transaction handling, and an empty Alembic scaffold.
+- [x] Remove the legacy incident, risk, and sensor routes from the active API.
+- [x] Add isolated tests and verify local startup, health responses, and OpenAPI.
+- [x] Document setup, security expectations, and the on-device boundary.
+
+## 8.5.2 Supabase connectivity and read-only inspection
+
+- [x] Verify the backend branch and confirm `.env` is ignored and untracked.
+- [x] Verify session-pooler connectivity with the Supabase CA and hostname checking.
+- [x] Verify HTTP 200 for liveness and PostgreSQL readiness under local Uvicorn.
+- [x] Inventory the application tables, columns, constraints, indexes, grants, RLS, and Auth trigger dependencies in read-only catalog transactions.
+- [x] Identify broad current database privileges and risks from inherited default grants.
+- [x] Run Pytest, Ruff lint and format checks, and pip dependency checks.
+- [x] Document secure setup and migration ownership. No business records were queried and no database changes were made.
+
+## 8.5.3 Supabase Auth and authorization foundation
+
+- [x] Inspect the public JWKS and confirm an ES256 verification key is published.
+- [x] Add provider-independent identity, JWKS and legacy verification, and the protected identity endpoint.
+- [x] Test credential rejection, key rotation, provider outages, and protected access without live accounts.
+- [x] Document Auth settings and the authorized live smoke test.
+- [x] Reverify both health endpoints (HTTP 200) and missing and invalid credentials (HTTP 401) using the local application with the configured Supabase database.
+- [x] Investigate live sign-in HTTP 200 followed by identity HTTP 401. Supabase discovery confirmed the configured issuer had an extra trailing slash. Correct the local issuer, forward the prompted publishable key to the legacy verifier, and cover both paths with regression tests.
+- [x] Close Phase 8.5.3. The authorized live run returned HTTP 200 for Supabase sign-in, verified identity, liveness, and database readiness. The access token used ES256 and the UUID matched. Missing and invalid credentials returned HTTP 401. The actual failure was the extra trailing slash in the local issuer, corrected to match discovery exactly.
+
+## 8.5.4 Restricted database roles and Alembic foundation
+
+- [x] Prepare isolated migration and runtime roles, a dedicated backend schema, and reviewable provisioning SQL.
+- [x] Separate connection settings and preserve certificate and hostname verification.
+- [x] Scope Alembic to the backend schema and add a versioned baseline.
+- [x] Verify provisioning, restricted runtime TLS readiness, denied access, migration isolation, upgrade, downgrade, and re-upgrade on disposable PostgreSQL 17.12.
+- [x] Specify verified-subject ownership enforcement for future incident operations.
+- [x] Audit live Supabase PostgreSQL 17.12 over the certificate-verified session pooler in a read-only transaction. No collision for `raksha_runtime`, `raksha_migrator`, `raksha_backend`, or an existing Alembic version table.
+- [x] Confirm `PUBLIC` has database CONNECT and TEMP and schema USAGE on `public` without schema CREATE. `PUBLIC` also has EXECUTE on built-in large-object creation functions. Documented the residual persistent large-object and storage risks.
+- [x] Confirm existing Android table RLS and the Auth provisioning trigger are present. PostgREST DDL watchers are enabled, and the automatic RLS trigger is scoped to `public`. Check the effective exposed schemas in the dashboard and observe DDL-trigger effects during an approved hosted change.
+- [ ] Rehearse provisioning and reversal as the hosted non-superuser administrator, including temporary SET ROLE, residual creator ADMIN grants, custom-role session pooler logins, and Alembic rollback.
+- [x] Retain the existing Supabase project and its PUBLIC grants. Accept inherited TEMP, reset the search path and discard temporary objects at checkout, and check persistent privileges and isolation on each checkout.
+- [x] Verify the revised policy against disposable PostgreSQL 17.12 retaining PUBLIC TEMP and large-object EXECUTE. Confirm TLS readiness, temp-shadow cleanup, persistent DDL and protected-table denials, privilege drift detection, and the isolated Alembic baseline.
+- [x] Select the existing Supabase project for the hosted rollout. Use the completed disposable PostgreSQL rehearsal as the preliminary migration test.
+- [x] Recheck the hosted catalog read-only over verified TLS. Proposed role/schema names remain available and no Alembic version table exists.
+- [x] Review provisioning SQL and offline baseline. Remove PUBLIC ACL changes from the provisioning batch and prepare a restrictive baseline rollback script.
+- [x] Create a full database logical archive and a separate Android/Auth schema snapshot with Docker PostgreSQL 17.12 over the verified session pooler. Keep them and their manifests outside the workspace and OneDrive under restricted Windows ACLs. Ignore backup locations and archives in Git.
+- [x] Decode the entire archive, verify SHA-256 hashes and archive coverage, and restore the Auth and Android application schemas with their data into a network-isolated, disposable PostgreSQL container. Verify the eight Android RLS policies, Auth provisioning trigger, table and column grants, and RLS flags. Remove the disposable container after verification.
+- [x] Capture the read-only hosted schema, grant, RLS, trigger, role, and extension metadata. Verify both health endpoints return HTTP 200 and missing or invalid credentials return HTTP 401. Confirm role and schema names remain available and the version table is absent.
+- [x] Reconfirm all four backup hashes and sizes, decode the full archive again, and compare all 11 catalog sections to the backed-up metadata. Recheck health (HTTP 200), rejected credentials (HTTP 401), and the exact offline baseline SQL.
+- [ ] Confirm dashboard recovery availability if using managed backups. The local archive covers database contents, and the restore rehearsal covers the Android and Auth schemas. Full hosted recovery, including Vault dependencies, managed service configuration, Storage files, and dashboard Auth settings, remains unverified.
+- [x] Record the fresh authorized Auth smoke check. Supabase sign-in and the verified identity endpoint returned HTTP 200, with ES256 and matching UUID.
+- [x] Confirm the existing Android account can read Profile, Trusted Contacts, and Safety Preferences before starting the live write batch.
+- [x] Apply the approved provisioning transaction and verify the new schema owner, role flags, and basic privileges read-only. The runtime role has schema USAGE only and the migrator owns the backend schema.
+- [x] Generate distinct role credentials in memory, store them in separate restricted local files, and verify both hosted logins over certificate-verified TLS.
+- [x] Receive conditional approval for the reviewed Phase 8.5.4 batch. Recheck SQL and migration file hashes, backup manifest, and read-only live preflight. Hold all writes until the authenticated identity and Android reads pass.
+- [x] Apply the approved 0001 baseline with the hosted migration role. Verify restricted runtime readiness, migration-table isolation, existing Android RLS and the Auth provisioning trigger.
+- [ ] Confirm post-baseline Android device sign-in and existing Profile, Trusted Contacts, and Safety Preferences reads.
+
+## 8.5.5 Incident and SOS APIs
+
+- [x] Implement authenticated incident lifecycle, durable-ID synchronization, SOS event and alert intent recording, evidence metadata, reports, and private aggregated heat maps.
+- [x] Verify RLS and explicit ownership, concurrency, rollback-safe writes, database constraints, input validation, pagination and rate limiting on disposable PostgreSQL.
+- [x] Rehearse revision 0002 upgrade, downgrade, re-upgrade and Alembic drift check locally.
+- [x] Apply only the separately approved 0002 revision to the existing hosted project. Verify Alembic has no drift, RLS is enabled, guarded runtime reads succeed, and protected relation metadata and database/schema ACLs match the before-state.
+- [ ] Verify incident requests with an authorized real-account token after upgrade.
+
+## 8.5.6 Android integration
+
+- [x] Document API contracts, secure local connectivity, retry behavior, and the offline device boundary.
+- [ ] Integrate in Android Studio and verify the physical-phone acceptance checklist.
+
+## 8.5.7 Deployment preparation
+
+- [x] Build and smoke-test the non-root Docker image with TLS-verified disposable PostgreSQL. Document the Render Free academic deployment option and restricted credentials.
+- [x] Build the production image and verify both health routes and missing-auth denials against the existing Supabase runtime login. Prepare the Render Dashboard handoff and HTTPS smoke helper.
+- [ ] Deploy externally only after authorization and smoke-test the hosted service.
+
+## Follow-up
+
+- [ ] Review the pooler-to-database TLS setting and coordinate any SSL-enforcement change separately.
+- [ ] Review and rehearse the application-owned migration baseline before any upgrade or stamp.

@@ -1,28 +1,86 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from logging import getLogger
 
-from app.database import Base, engine
-from app.models.incident import Incident
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.routes import sensor
-from app.routes import risk
-from app.routes import incidents
-
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI(
-    title="RakshaChetna Backend",
-    description="Backend API for the RakshaChetna Women's Safety System",
-    version="1.0.0"
-)
-
-
-@app.get("/")
-def home():
-    return {
-        "message": "RakshaChetna Backend is running!"
-    }
+from app.api.incident_dependencies import UserRateLimit
+from app.api.privacy import IncidentPrivacyMiddleware
+from app.api.v1.auth import router as auth_router
+from app.api.v1.health import router as health_router
+from app.api.v1.incidents import router as incident_router
+from app.core.config import Settings
+from app.database import create_database_engine
+from app.services.supabase_auth import SupabaseAuth
 
 
-app.include_router(sensor.router)
-app.include_router(risk.router)
-app.include_router(incidents.router)
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings if settings is not None else Settings()
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        if settings.environment == "production":
+            if settings.database_url is not None or settings.migration_database_url is not None:
+                raise RuntimeError("Production accepts only the restricted runtime database URL")
+            if not (
+                settings.runtime_database_url
+                and settings.database_ssl_root_cert
+                and settings.supabase_url
+                and settings.jwt_issuer
+                and settings.jwt_audience
+            ):
+                raise RuntimeError("Production requires runtime database, CA, and Auth settings")
+        logger = getLogger("rakshachetna")
+        logger.setLevel(settings.log_level)
+        engine = create_database_engine(settings)
+        application.state.database_engine = engine
+        try:
+            with httpx.Client(timeout=4, trust_env=False, follow_redirects=False) as client:
+                application.state.auth_provider = None
+                if settings.supabase_url and settings.jwt_issuer and settings.jwt_audience:
+                    key = settings.supabase_publishable_key
+                    application.state.auth_provider = SupabaseAuth(
+                        str(settings.supabase_url),
+                        str(settings.jwt_issuer),
+                        settings.jwt_audience,
+                        client,
+                        key.get_secret_value() if key else None,
+                    )
+                logger.info("RakshaChetna API starting")
+                yield
+        finally:
+            application.state.auth_provider = None
+            if engine is not None:
+                engine.dispose()
+            application.state.database_engine = None
+
+    application = FastAPI(title="RakshaChetna Backend", version="1.0.0", lifespan=lifespan)
+    application.state.incident_rate_limit = UserRateLimit()
+    application.add_middleware(IncidentPrivacyMiddleware)
+
+    @application.exception_handler(RequestValidationError)
+    async def invalid_input(_request: Request, _exception: RequestValidationError):
+        return JSONResponse(status_code=422, content={"detail": "Invalid request"})
+
+    if settings.cors_origins:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type"],
+        )
+
+    @application.get("/", include_in_schema=False)
+    def home() -> dict[str, str]:
+        return {"message": "RakshaChetna Backend is running!"}
+
+    application.include_router(health_router, prefix="/api/v1")
+    application.include_router(auth_router, prefix="/api/v1")
+    application.include_router(incident_router, prefix="/api/v1")
+    return application
+
+
+app = create_app()
