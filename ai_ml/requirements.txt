@@ -1,0 +1,42 @@
+# Core data processing
+numpy
+pandas
+scipy
+
+# Machine learning
+scikit-learn
+joblib
+
+# Deep learning and pretrained models
+torch
+torchaudio
+transformers
+huggingface-hub
+safetensors
+
+# Audio signal processing
+librosa
+soundfile
+
+# Physiological signal processing
+neurokit2
+
+# Data visualization
+matplotlib
+seaborn
+
+# Notebook development
+jupyter
+ipykernel
+
+# Backend integration
+fastapi
+uvicorn
+pydantic
+python-multipart
+requests
+
+# Utilities and testing
+python-dotenv
+tqdm
+pytest
