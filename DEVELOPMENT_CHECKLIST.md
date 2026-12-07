@@ -67,18 +67,32 @@
 - [x] Verify RLS and explicit ownership, concurrency, rollback-safe writes, database constraints, input validation, pagination and rate limiting on disposable PostgreSQL.
 - [x] Rehearse revision 0002 upgrade, downgrade, re-upgrade and Alembic drift check locally.
 - [x] Apply only the separately approved 0002 revision to the existing hosted project. Verify Alembic has no drift, RLS is enabled, guarded runtime reads succeed, and protected relation metadata and database/schema ACLs match the before-state.
-- [ ] Verify incident requests with an authorized real-account token after upgrade.
+- [x] User confirmed authenticated incident history, report, and heat-map reads returned HTTP 200 on the hosted backend.
 
 ## 8.5.6 Android integration
 
 - [x] Document API contracts, secure local connectivity, retry behavior, and the offline device boundary.
-- [ ] Integrate in Android Studio and verify the physical-phone acceptance checklist.
+- [x] User confirmed all 13 Android physical-device acceptance tests passed, including offline SOS synchronization without duplicates, evidence metadata attachment, and account isolation.
 
 ## 8.5.7 Deployment preparation
 
 - [x] Build and smoke-test the non-root Docker image with TLS-verified disposable PostgreSQL. Document the Render Free academic deployment option and restricted credentials.
 - [x] Build the production image and verify both health routes and missing-auth denials against the existing Supabase runtime login. Prepare the Render Dashboard handoff and HTTPS smoke helper.
-- [ ] Deploy externally only after authorization and smoke-test the hosted service.
+- [x] Deploy the backend to Render Free at `https://rakshachetna-backend.onrender.com`.
+- [x] Recheck database readiness after the project owner corrected `RAKSHA_RUNTIME_DATABASE_URL` and redeployed. Both public health endpoints return HTTP 200.
+- [x] Verify the hosted identity, incident history, report, and heat-map endpoints return HTTP 401 without credentials. Verify the identity endpoint rejects an invalid bearer token.
+- [x] User confirmed Supabase sign-in succeeded, the access token was verified with ES256, the hosted identity endpoint returned HTTP 200, and the authenticated user UUID matched. Hosted incident history, report, and heat-map reads also returned HTTP 200.
+- [x] Record the Android API base and Render Free cold-start and filesystem limitations.
+
+## Stable development checkpoint
+
+- [x] Recheck both deployed HTTPS health endpoints after the runtime URL correction. Both returned HTTP 200 with `{"status":"ok"}`.
+- [x] Recheck hosted anonymous denial for identity, incident history, report, and heat map. Each returned HTTP 401. The identity endpoint also denied an invalid bearer token.
+- [x] Record the Android integration handoff at `https://rakshachetna-backend.onrender.com/api/v1` and the user-confirmed device acceptance results.
+- [x] Verify private environment files, certificates, and database backups are outside Git's visible file set. Check visible files for known local credential values and common secret formats.
+- [x] Record the previously verified hosted authenticated reads and Android physical-device acceptance as user-confirmed results.
+
+This is a development checkpoint. Release approval and the remaining open checks are separate.
 
 ## Follow-up
 

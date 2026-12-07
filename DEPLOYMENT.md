@@ -1,5 +1,13 @@
 # Free academic deployment preparation
 
+## Hosted verification
+
+The deployed service origin is `https://rakshachetna-backend.onrender.com`. Use **`https://rakshachetna-backend.onrender.com/api/v1`** as the Android release API base.
+
+On 2026-12-07, public HTTPS checks returned HTTP 200 with `{"status":"ok"}` for both `/api/v1/health` and `/api/v1/health/db`. Identity, incident history, report, and heat-map endpoints returned HTTP 401 without credentials. Identity also returned HTTP 401 with an invalid bearer token. The initial Render database-readiness failure was resolved by correcting `RAKSHA_RUNTIME_DATABASE_URL` to use the restricted runtime connection and redeploying, as reported by the project owner and confirmed by the subsequent readiness check. The project owner confirmed the authorized hosted read-only smoke test passed. Supabase sign-in succeeded, the token was verified with ES256, and the identity endpoint returned HTTP 200 with the expected user UUID. Incident history, report, and heat-map reads also returned HTTP 200. The owner confirmed all 13 Android physical-device acceptance tests passed, including offline SOS synchronization without duplicates, evidence metadata attachment, and account isolation. These previously verified results are recorded for the development checkpoint.
+
+Render Free may spin down after 15 minutes without inbound traffic. Waking the service can take about a minute, and its local filesystem is ephemeral. Android should keep queued sync items and retry cold-start failures with backoff. Local safety and emergency actions must remain available offline. Backend alerts record intent as `not_sent`; evidence is metadata only. The existing client-to-pooler TLS setup verifies the certificate and hostname. The last inspection reported no TLS on the pooler-to-database leg, which remains outside this verification. [Render Free limits](https://render.com/docs/free)
+
 Use a Render Free Docker web service for the academic demonstration, connected to the existing Supabase PostgreSQL and Auth project. Free services sleep after inactivity, can have cold starts, and have an ephemeral filesystem. Local Android safety must work independently of this backend. Keep credential files out of the image. [Render Free web service limits](https://render.com/docs/free)
 
 ## Prepare the target
@@ -37,7 +45,7 @@ To build locally, run `docker build -t rakshachetna-backend:local .`. Run the im
 Run the private smoke helper from the repository root after Render reports the service live. Substitute the actual dashboard URL. The first command needs no account credentials. The second uses hidden prompts and prints statuses and a UUID-match result without displaying records or credentials.
 
 ```powershell
-$BackendOrigin = 'https://<assigned-service>.onrender.com'
+$BackendOrigin = 'https://rakshachetna-backend.onrender.com'
 .\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --checks-only
 .\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read
 ```
