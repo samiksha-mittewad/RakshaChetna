@@ -35,7 +35,8 @@ internal data class RiskAssessment(
     val previousLevel: RiskLevel,
     val limitations: List<String>,
     val lastLevelChange: String? = null,
-    val responseConnectivity: ResponseConnectivity = ResponseConnectivity.Unknown
+    val responseConnectivity: ResponseConnectivity = ResponseConnectivity.Unknown,
+    val evidenceNotes: List<String> = emptyList()
 )
 
 internal data class RiskSessionState(val assessment: RiskAssessment, val history: List<RiskPoint> = emptyList())

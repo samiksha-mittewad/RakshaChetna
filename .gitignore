@@ -16,6 +16,19 @@ local.properties
 *.apk
 *.aab
 
+# Local release exports and private recordings
+/app/release/
+/app/build/
+*.m4a
+*.wav
+*.amr
+*.aac
+*.3gp
+*.ogg
+*.pem
+*.key
+*password*.properties
+
 # Local credentials and signing material
 .env
 .env.*

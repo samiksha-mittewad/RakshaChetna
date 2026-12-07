@@ -23,29 +23,6 @@ import com.rakshachetna.app.ui.components.SafetyPanel
 import com.rakshachetna.app.ui.components.SupportingText
 
 @Composable
-internal fun HeatMapScreen() {
-    SafetyPage {
-        PageHeading("Safety heat map")
-        SafetyPanel {
-            PanelTitle("Map data unavailable")
-            SupportingText("There is no verified location risk data connected to this prototype.")
-        }
-    }
-}
-
-@Composable
-internal fun IncidentHistoryScreen(onBack: () -> Unit) {
-    SafetyPage {
-        BackButton(onBack)
-        PageHeading("Incident history")
-        SafetyPanel {
-            PanelTitle("Incident recording unavailable")
-            SupportingText("This prototype does not create or store incident records.")
-        }
-    }
-}
-
-@Composable
 internal fun ProfileScreen(
     appearance: Appearance,
     onAppearance: (Appearance) -> Unit,
@@ -54,7 +31,9 @@ internal fun ProfileScreen(
     onLogin: () -> Unit,
     monitoring: com.rakshachetna.app.services.MonitoringState,
     onToggle: () -> Unit,
-    onMonitor: () -> Unit
+    onMonitor: () -> Unit,
+    onSafetyPreferences: () -> Unit,
+    onWearable: () -> Unit
 ) {
     SafetyPage {
         PageHeading("Profile & settings")
@@ -86,6 +65,8 @@ internal fun ProfileScreen(
         }
         SafetyPanel {
             PanelTitle("Your data")
+            TextButton(onClick = onSafetyPreferences) { Text("Safety preferences") }
+            TextButton(onClick = onWearable) { Text("Paired wearable") }
             SupportingText("Device contacts and account contacts are kept separate.")
             TextButton(onClick = onContacts, modifier = Modifier.heightIn(min = 48.dp)) { Text("Trusted contacts") }
             TextButton(onClick = onHistory, modifier = Modifier.heightIn(min = 48.dp)) { Text("Incident history") }

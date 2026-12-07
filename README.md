@@ -9,8 +9,8 @@ RakshaChetna is a native Android academic prototype for women's safety. It demon
 - Location and microphone require separate opt-ins each session. GPS needs precise location permission. Network location can be shown with approximate permission when the device provides it. The microphone reports RMS, peak and zero-crossing rate from roughly 250 ms windows.
 - Sensor snapshots and motion history stay in memory and are cleared on stop. The microphone uses a transient PCM buffer for feature calculation and never saves or uploads raw audio. No sensor data is sent to Supabase. A user-started foreground service can continue monitoring when the activity is hidden.
 - Trusted contacts can be added, edited, and removed. Guest contacts and appearance preferences stay on the device and are excluded from app backup and device transfer. Signed-in contacts are stored separately in Supabase.
-- The SOS dialog can open the phone dialer. A user must enter a number and place the call. The app does not send an alert, share location, or contact a responder.
-- Home and Monitor show an experimental risk index, signal coverage, contributing factors and a session trend. Heat-map data and incident recording remain unavailable.
+- Manual SOS opens the dialer, offers SMS drafts for trusted contacts, and can queue a private incident record.
+- Home and Monitor show an experimental risk index, signal coverage, contributing factors and a session trend. Signed-in users can record incidents, sync them to FastAPI and view personal history and heat-map cells.
 
 ## Architecture
 
@@ -20,8 +20,8 @@ The single `:app` module uses Kotlin, Compose Material 3, Navigation Compose, An
 | --- | --- |
 | `core` | Shared prototype configuration |
 | `domain.model` | Motion, contact, and appearance models and contact validation |
-| `data.local`, `data.repository` | Private preferences and contact persistence |
-| `data.remote` | Supabase client and authenticated contacts data source |
+| `data.local`, `data.repository` | Private preferences, contact persistence and encrypted incident outbox with WorkManager synchronization |
+| `data.remote` | Supabase Auth and contacts, plus typed FastAPI incident and reporting contracts |
 | `sensors`, `services` | Android sensor providers, timestamped snapshots and foreground session lifecycle |
 | `ai.detection`, `safetybrain` | Movement, acoustic and text detectors, device context, local fusion and bounded session risk history |
 | `emergency` | User-directed phone dialer handoff |
@@ -58,7 +58,7 @@ In **Monitor → Show detection results**, start monitoring for movement and con
 | Module | Method and limits |
 | --- | --- |
 | Movement | Heuristics over up to five seconds of real accelerometer and gyroscope samples. Features include magnitude, variance, peak rotation and a quiet interval. A fall candidate requires low acceleration, a subsequent impact, nearby rotation and post-impact quiet. Shake looks for repeated directional reversals. Cadence and variation distinguish some walking and running from stationary phone behavior. Default thresholds in `MovementThresholds` are prototype settings. Carry position, a phone drop, sports, uneven cadence and missing sensors can cause missed or misleading results. |
-| Acoustic | Google MediaPipe's YAMNet v1 uses 16 kHz mono windows of 15,600 samples and outputs 521 AudioSet scores. RakshaChetna displays the strongest monitored label above its 0.40 display threshold, covering shout, yell, children shouting, screaming, crying or sobbing, and infant crying. Scores describe model labels. Background sound, playback and ordinary human activity can produce matches. The app has no speech recognition. |
+| Acoustic | Google MediaPipe's YAMNet v1 uses 16 kHz mono windows of 15,600 samples and outputs 521 AudioSet scores. RakshaChetna displays the strongest monitored label above its 0.40 display threshold, covering shout, yell, children shouting, screaming, crying or sobbing, and infant crying. Scores describe model labels. Background sound, playback and ordinary human activity can produce matches. Offline English recognition is described below. |
 | Emergency text | A Unicode phrase-matching baseline in English, Hindi and Marathi, with clause-level negation and ordinary or example context checks. It supports a limited phrase list and can miss paraphrases, transliteration or nuanced meaning. The manual input is neither saved nor uploaded. |
 | Context | Summarizes available location source, local day/night, validated internet and phone movement. Missing inputs remain unknown. Area risk stays unassessed. `HeartRateSource` defines the future input contract for real wearable samples. |
 
@@ -87,7 +87,7 @@ The index is **round(sum of one contribution per independent family + correlatio
 | Wearable detector | 28 × 0.55 | Future source, scaled by its supplied normalized severity if at least 0.50. |
 | Verified geographical context | Up to 8 | Future source, requires a current location and existing distress evidence. It cannot create an assessment or qualify it for Critical. |
 
-A fall, scream or dedicated emergency text must contribute at least 12 points to corroborate another family. Independent candidates within 5 seconds add **12** points. If both qualify as persistent, add **8** more and permit the Critical tier. Currently, sustained post-fall inactivity and multiple distinct scream windows can satisfy that paired persistence requirement. Local day/night and validated internet are displayed as context, with no independent risk weight. Unvalidated internet affects only the response availability explanation. The app does not assign risk to an area based on location alone and has no connected wearable or incident-map risk source.
+A fall, scream or dedicated emergency text must contribute at least 12 points to corroborate another family. Independent candidates within 7 seconds add **12** points. If both qualify as persistent, add **8** more and permit the Critical tier. Currently, sustained post-fall inactivity and multiple distinct scream windows can satisfy that paired persistence requirement. Local day/night and validated internet are displayed as context, with no independent risk weight. Unvalidated internet affects only the response availability explanation. The app does not assign risk to an area based on location alone and has no connected wearable or incident-map risk source.
 
 ### Time and coverage
 
@@ -106,6 +106,100 @@ Start explicitly in Home, Monitor or Profile. Android 13+ requires notification 
 On Android 14+ the base service uses `specialUse` for personal safety monitoring with phone motion and context. On older releases the base service has no typed prerequisite. The service promotes to `location` and, on Android 11+, `microphone` before enabling these inputs from a visible app after per-session opt-in. It declares the associated foreground service permissions plus `POST_NOTIFICATIONS`. Location and microphone use the existing while-in-use grants. There is no background location grant, wake lock, boot restart, or battery exemption. Type declarations may remain attached until the session ends, while opt-out immediately stops that input's collection.
 
 Motion uses the existing approximately 20 Hz registration and bounded buffers. YAMNet runs once per 0.975-second audio window at most. Notification updates follow changes in the level or opt-in state. GPS and microphone inference can increase battery use. Battery Saver, suspended sensors, and manufacturer restrictions can pause readings or terminate the service. Check the notification and Monitor status after locking or minimizing; if monitoring stops, reopen RakshaChetna and start a new session. Low battery is shown in Monitor. No measured power or uninterrupted operation is claimed.
+
+## Phase 8.1 · Detection diagnostics and offline speech
+
+The user confirmed all seven Phase 8 background checks on the realme RMX3999. During separate testing, speech, abrupt phone motion and running produced an index around 10–12. No trace was captured for that run. The previous pipeline could not transcribe “Save me”; the phrase list also omitted it. Running suppressed generic unusual motion. A standalone impact could contribute 12 points, and a brief shake about 9.3. Both are below Medium (25). A fall candidate still requires low acceleration, impact, rotation and post-impact quiet.
+
+Expand **Developer diagnostics** in Monitor for current and peak motion, event scores and timestamps, YAMNet's five highest labels, fusion factors and adjustments, rejected or expired evidence, and recent session events. The timeline holds up to 60 changes, with the newest 15 visible. Stop clears it. No raw audio, transcript, or diagnostics are saved or uploaded.
+
+[Alpha Cephei Vosk](https://alphacephei.com/vosk/models) runs the Apache-2.0 Small US English 0.15 model through Vosk Android 0.3.75 and JNA 5.18.1. The build packages a SHA-256-pinned model archive of about 41 MB. The app stages only model files in no-backup storage. Vosk and YAMNet consume the same in-memory 16 kHz mono PCM stream during microphone opt-in. Vosk uses finalized utterances and the existing text rules. The app does not use cloud speech recognition. Spoken Hindi and Marathi are unsupported in this build. The manual text tester still supports all three languages and contributes no live risk points. The full speech vocabulary lets the classifier see negated or ordinary phrases. Accents, noise, television audio, quoted language, and gaps in capture can still cause errors.
+
+| Calibration | Previous | Revised |
+| --- | --- | --- |
+| Spoken emergency phrases | No speech input | One supported utterance contributes 14 points. Two distinct matched utterances 0.6–8 seconds apart contribute 30. Weight is full for 4 seconds, then decays to zero by 8 seconds. |
+| YAMNet and speech | YAMNet only | Strongest contribution wins within the shared microphone family. Repeated speech can corroborate independent evidence. |
+| Abrupt phone impact | Up to 12 generic motion points | 28 points when an impact of at least 24 m/s² is followed by 2.4 seconds of measured inactivity. This remains an unconfirmed phone impact and does not qualify as a fall for corroboration. |
+| Independent corroboration | 5 seconds | 7 seconds. Bonuses remain 12 for corroboration and 8 for paired persistence. |
+| Other thresholds | Tiers 25/55/80, YAMNet display 0.40, scream 0.55, crying 0.65 | Unchanged. Persistent crying remains eligible under its existing rules. |
+
+Motion still targets approximately 20 Hz. YAMNet still runs once per 15,600 samples, roughly 0.975 seconds at 16 kHz, and its scores are class scores. Risk dwell and hysteresis remain unchanged. All weights are experimental and require physical retesting. The Brain never performs automated emergency actions.
+
+## Android–FastAPI incident integration
+
+Supabase Auth remains the source of the Android session. The incident client sends the current access token, verifies its UUID at `GET /api/v1/auth/me`, and checks the active session again before using that token. On a 401 it asks the Supabase SDK to refresh once for the same account. It does not send refresh tokens to FastAPI or enable request, token, or payload logging.
+
+### Configure the backend URL
+
+The debug default is `http://127.0.0.1:8000/api/v1` through ADB reverse. Debug allows cleartext only for loopback. Set `FASTAPI_DEBUG_BASE_URL` in ignored `local.properties` to override it. The legacy `FASTAPI_BASE_URL` property remains a debug fallback. Release uses the fixed hosted HTTPS endpoint and works without USB or a local server.
+
+For local development, use the existing migrated backend. In VS Code, open PowerShell at `C:\Users\hp\OneDrive\Desktop\RakshaChetna` and start the server using the restricted runtime environment. Use another terminal for ADB after authorizing USB debugging on the phone.
+
+```powershell
+$runtimeFile = Join-Path $env:LOCALAPPDATA 'RakshaChetna/backend-connections/runtime.env'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --env-file $runtimeFile --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+```powershell
+adb devices
+adb reverse tcp:8000 tcp:8000
+```
+
+Use `/api/v1/health` and `/api/v1/health/db` for unauthenticated health probes. The backend's `ANDROID_INTEGRATION.md` covers the authorized identity smoke check, OpenAPI and phone acceptance. Revision `0002_incident_storage` is already applied to the existing project. Remove the tunnel with `adb reverse --remove tcp:8000` when finished.
+
+### Incident records and synchronization
+
+Open **Incident history** from Home or Profile to record an incident, browse paginated history, inspect details, resolve, reopen, or delete. Use **SOS → Save SOS record** to save an SOS separately from opening the dialer. Location defaults off per record and requires a fresh reading, enabled location monitoring and a current Android permission. The client sends the risk level and includes the available experimental index and detector category names in the allowed summary field. It omits coordinates when consent or a valid reading is absent. Raw readings, audio, speech transcripts and contacts stay off this API.
+
+New incidents are written to an account-scoped Android Keystore-encrypted queue in no-backup storage. Network-constrained WorkManager jobs send stable UUIDs and unchanged bodies, so a lost acknowledgment can replay the original create. Jobs check the current account and retain that account's pending records across sign-out. They use exponential backoff with jitter and persist the backend's `Retry-After` deadline. Permanent validation, conflict and deleted-ID responses require review. Status changes, deletion, reporting and alert intent actions need connectivity. Synced incident views are held in memory. The dialer, sensor collection and inference are independent of sync.
+
+The **Map** tab shows the signed-in account's report and coarse high/critical incident cells returned by the backend. The cell counts describe personal history. An empty map leaves area risk unknown. SOS details can record and list call intents, with delivery displayed as **Not sent**. Evidence details list and remove metadata, and the typed client provides a metadata-only create operation for future recording. Android does not capture or upload evidence in this phase.
+
+### Integration verification
+
+The debug APK, instrumentation APK, debug lint and all 51 JVM tests passed. The JVM suite includes 13 integration tests for contract parsing, identity and token refresh, account-scoped queues, duplicate prevention and retry handling. Local FastAPI and database probes returned HTTP 200, and the unauthenticated identity route returned HTTP 401.
+
+All six tests passed on the API 37 emulator. They covered ADB reverse, debug-only cleartext policy, encrypted outbox persistence and account isolation, background monitoring and notification stop, YAMNet, Vosk and app identity. The latest APK was installed and launched on the realme RMX3999, and its SHA-256 matched the local build. The phone's package verifier denied installation of the separate instrumentation APK.
+
+On the realme, the existing Supabase session restored after an app force-stop. Signed-in incident history, report and heat map loaded through FastAPI. One location-free incident was queued with ADB reverse removed, survived a cold restart, then synced once after the tunnel was restored and sync was requested. The report moved from zero to one incident, and the heat map returned no qualifying cells. Incident details, resolution and deletion succeeded after retrying intermittent request failures. The test record was removed. Trusted contacts reloaded for the signed-in account. Monitoring remained active while the app was minimized and stopped on request, with location and microphone off. No emergency action was taken.
+
+A live second-account switch, deliberate duplicate HTTP replay and populated map cells remain unverified. The automated suite covers account-scoped queue behavior, stable-ID retries and parsing of populated cells.
+
+### Emergency response and safety preferences
+
+**Profile → Safety preferences** separates device-only behavior from the account's Supabase `share_location_on_sos` preference. Experimental foreground prompts are off by default. Low and unassessed reset the check-in episode. Medium remains visible in the risk panel. High and critical can show one check-in per episode with a 10–60 second countdown. Confirm opens the SOS options. Timeout leaves the check-in visible with no outbound action. Cancel dismisses it. Manual SOS remains available regardless of the score.
+
+The SMS composer works without a backend. The user reviews the recipient and text and sends from their messaging app. Location defaults off per draft and requires a permitted fix no older than 30 seconds. The app can report a composer request, failure or unavailability. Android does not provide sending or delivery results for this handoff. Carrier availability still applies.
+
+With monitoring stopped, SOS offers foreground audio recording with microphone permission. It stops on leaving or after 60 seconds. Up to 20 files remain in that account’s private no-backup directory until deleted. SOS shows each recording’s timestamp and duration, with play, pause and individual deletion. In synced SOS details, choose a specific recording to share its hash, size and timestamp. The metadata ID is stable for that SOS and recording, so retrying uses the same ID. Audio stays on-device. Camera capture remains deferred.
+
+Emergency response verification passed debug build and lint, 54 JVM tests including three response and handoff tests, and six API 37 instrumentation tests. The realme RMX3999 rejected the updated debug APK with `INSTALL_FAILED_VERIFICATION_FAILURE`. The new recording, composer and Supabase preference flows still need physical-device acceptance. No calls or messages were sent.
+
+### Analytics, wearable, and debug checks
+
+The personal report and map support 7-, 30-, and 90-day windows. The paired wearable screen reads live heart rate from a bonded Bluetooth LE device that exposes the standard Heart Rate Service. The connection and reading are cleared when leaving the screen. Wearable data stays on-device and does not affect the risk estimate.
+
+Debug builds include local High and Critical fixtures under Safety preferences. They reuse the check-in dialog and have no emergency actions. Release builds compile an empty implementation. The recording list removes one selected private file after confirmation. Synced metadata is managed separately.
+
+### Follow-up detection calibration
+
+Finalized English Vosk utterances can count a clean sequence of explicit requests such as “save me help me” as repeated evidence. Ordinary, quoted, and negated language remains subject to text rules. Hindi and Marathi additions apply to text input only. The installed speech model is English. Vosk and YAMNet still contribute at most one microphone signal.
+
+An ambiguous motion impact now needs a 24 m/s² peak and a rise of at least 9 m/s² between adjacent fresh samples. For impact-only evidence, sustained inactivity must begin within three seconds. It can corroborate a separate persistent signal, while an isolated impact or a single vocalization cannot earn that bonus. YAMNet may retain a scream score at or above 0.55 when the strongest vocal label exceeds it by at most 0.08. Risk thresholds and score weights are unchanged.
+
+In the positive trace, repeated speech and corroborated motion reached an index of 70 and crossed into High after the configured 1.2-second dwell from the first combined evaluation. The negative fixtures cover ordinary movement, contextual phrases, and a single vocal event paired with an ambiguous impact. These are controlled tests, not measured end-to-end recognition latency or real-world accuracy.
+
+### Offline contacts and history
+
+The app keeps encrypted, account-scoped snapshots of successfully loaded trusted contacts and incident history in Keystore-backed no-backup storage. It marks cached views as potentially stale and refreshes contacts when validated connectivity returns. The history snapshot holds up to 500 loaded rows. Earlier pages may require loading online. Existing outbox rules still govern offline SOS records, including retry timing and permanent failures. A pending record already visible as synchronized is shown once. Contact writes, evidence metadata uploads and server incident edits still require connectivity. Signing out hides account data immediately, and a different account cannot open the previous account's snapshots or recordings.
+
+## Release candidate
+
+Release uses `https://rakshachetna-backend.onrender.com/api/v1`. Supabase authentication still uses the project's public URL and publishable key. Keep private keys and credentials outside the app.
+
+Render Free can pause idle services. Android allows up to 70 seconds for an individual hosted request with a five-second connect timeout, and retains network-constrained queue retries, backoff and `Retry-After` handling. There is no keep-alive polling. Manual emergency controls remain independent of hosting. [Render Free service behavior](https://render.com/docs/free#spinning-down-on-idle)
+
+Build the candidate with `gradlew.bat :app:assembleRelease :app:lintRelease`. The default release artifact is unsigned. Use Android Studio's **Generate Signed App Bundle or APK** with the project owner's release key for final distribution. Keep the key outside the repository. Before distribution, test the signed APK against the actual hosted HTTPS origin with an authorized account.
 
 ## Build
 

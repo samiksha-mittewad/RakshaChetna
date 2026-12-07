@@ -13,7 +13,8 @@ internal data class MonitoringState(
     val snapshot: SensorSnapshot = SensorSnapshot(),
     val detections: List<DetectionResult> = inactiveSensorDetections(),
     val risk: RiskSessionState = RiskSessionState(idleAssessment()),
-    val message: String? = null
+    val message: String? = null,
+    val timeline: List<com.rakshachetna.app.domain.model.DiagnosticEvent> = emptyList()
 )
 
 internal class MonitoringStore {

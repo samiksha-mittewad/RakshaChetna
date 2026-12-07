@@ -37,6 +37,7 @@ internal fun ContactsScreen(
     cloud: Boolean = false,
     busy: Boolean = false,
     message: String? = null,
+    cached: Boolean = false,
     onReload: () -> Unit = {}
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -50,6 +51,7 @@ internal fun ContactsScreen(
         if (cloud) {
             TextButton(onClick = onReload, enabled = !busy) { Text("Reload account contacts") }
             if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (cached) SupportingText("Showing last synchronized contacts. They may be out of date.")
             message?.let { SupportingText(it) }
         }
         Button(

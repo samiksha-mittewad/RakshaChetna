@@ -34,10 +34,11 @@ class BackgroundMonitoringTest {
             val before = store.value.snapshot.elapsedNanos
             await { store.value.snapshot.elapsedNanos > before }
             assertEquals(MonitoringStatus.Listening, store.value.status)
-            val notice = manager.activeNotifications.single { it.notification.actions?.any { action ->
-                action.title.toString() == "Stop monitoring"
-            } == true }.notification
-            notice.actions.single { it.title.toString() == "Stop monitoring" }.actionIntent.send()
+            fun stopAction() = manager.activeNotifications.asSequence()
+                .flatMap { it.notification.actions.orEmpty().asSequence() }
+                .firstOrNull { it.title.toString() == "Stop monitoring" }
+            await { stopAction() != null }
+            requireNotNull(stopAction()).actionIntent.send()
             await { store.value.status == MonitoringStatus.Off && manager.activeNotifications.isEmpty() }
             assertNull(store.value.snapshot.capturedAt)
             assertEquals(RiskLevel.UNASSESSED, store.value.risk.assessment.level)

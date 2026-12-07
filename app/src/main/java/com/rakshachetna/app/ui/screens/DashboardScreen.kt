@@ -93,7 +93,7 @@ internal fun DashboardScreen(
         }
         SafetyPanel {
             PanelTitle("Recent incidents")
-            SupportingText("Incident recording is unavailable in this prototype.")
+            SupportingText("Review your private records and any incidents waiting to sync.")
             TextButton(onClick = onHistory, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text("Open incident history")
             }

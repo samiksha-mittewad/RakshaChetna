@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rakshachetna.app.domain.model.Appearance
 import com.rakshachetna.app.ui.AccountViewModel
+import com.rakshachetna.app.ui.IncidentViewModel
 import com.rakshachetna.app.ui.SafetyViewModel
 import com.rakshachetna.app.ui.navigation.SafetyNavigation
 import com.rakshachetna.app.ui.theme.RakshaChetnaTheme
@@ -20,10 +21,12 @@ import com.rakshachetna.app.ui.theme.RakshaChetnaTheme
 class MainActivity : ComponentActivity() {
     private val safety by lazy { ViewModelProvider(this)[SafetyViewModel::class.java] }
     private val account by lazy { ViewModelProvider(this)[AccountViewModel::class.java] }
+    private val incidents by lazy { ViewModelProvider(this)[IncidentViewModel::class.java] }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        incidents.bind(account.state)
         if (savedInstanceState == null) acceptAuthLink(intent)
         setContent {
             val appearance by safety.appearance.collectAsStateWithLifecycle()
@@ -38,7 +41,7 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !dark
                 }
             }
-            RakshaChetnaTheme(dark) { SafetyNavigation(safety, account) }
+            RakshaChetnaTheme(dark) { SafetyNavigation(safety, account, incidents) }
         }
     }
 

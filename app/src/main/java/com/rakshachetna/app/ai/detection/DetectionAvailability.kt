@@ -10,7 +10,7 @@ internal fun inactiveSensorDetections(): List<DetectionResult> = DetectionType.e
     .filterNot { it == DetectionType.EmergencyText }
     .map { type ->
         val source = when (type) {
-            DetectionType.AcousticEvent -> SignalSource.Microphone
+            DetectionType.AcousticEvent, DetectionType.SpeechDistress -> SignalSource.Microphone
             DetectionType.Context -> SignalSource.DeviceContext
             DetectionType.Fall -> SignalSource.MotionSensors
             else -> SignalSource.Accelerometer

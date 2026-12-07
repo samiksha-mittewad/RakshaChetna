@@ -61,6 +61,7 @@ internal fun MonitoringScreen(
     onMicrophone: (Boolean) -> Unit,
     detections: List<DetectionResult>,
     risk: RiskSessionState,
+    timeline: List<com.rakshachetna.app.domain.model.DiagnosticEvent>,
     onClassifyText: (String) -> Unit,
     onClearText: () -> Unit
 ) {
@@ -106,6 +107,7 @@ internal fun MonitoringScreen(
         MonitoringPanel(status, onToggle, notice)
         RiskAssessmentPanel(risk)
         DetectionPanel(detections, onClassifyText, onClearText)
+        DeveloperDiagnostics(snapshot, detections, risk.assessment, timeline)
         snapshot.capturedAt?.let { SupportingText("Snapshot updated ${localTime(it)}") }
         snapshot.motion.forEach { (sensor, reading) ->
             val units = if (sensor == MotionSensor.Accelerometer) "m/s²" else "rad/s"

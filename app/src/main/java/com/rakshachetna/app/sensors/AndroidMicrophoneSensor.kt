@@ -9,6 +9,9 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.SystemClock
 import com.rakshachetna.app.ai.detection.YamnetClassifier
+import com.rakshachetna.app.ai.detection.OfflineSpeech
+import com.rakshachetna.app.ai.detection.classifySpeech
+import com.rakshachetna.app.ai.detection.speechStatus
 import com.rakshachetna.app.ai.detection.YamnetInputSamples
 import com.rakshachetna.app.domain.model.AcousticFeatures
 import com.rakshachetna.app.domain.model.AcousticWindow
@@ -36,6 +39,7 @@ import java.util.concurrent.Executors
 
 internal sealed interface MicrophoneUpdate {
     data class Features(val reading: Reading<AcousticFeatures>) : MicrophoneUpdate
+    data class Speech(val result: DetectionResult) : MicrophoneUpdate
     data class Detection(val sample: Sample<DetectionResult>) : MicrophoneUpdate
 }
 
@@ -70,6 +74,7 @@ internal class AndroidMicrophoneSensor(private val context: Context) {
         val waveform = FloatArray(YamnetInputSamples)
         var recorder: AudioRecord? = null
         var model: YamnetClassifier? = null
+        var speech: OfflineSpeech? = null
         try {
             model = try {
                 YamnetClassifier(context)
@@ -87,6 +92,19 @@ internal class AndroidMicrophoneSensor(private val context: Context) {
                 return@flow
             }
 
+            speech = try {
+                OfflineSpeech(context)
+            } catch (_: Exception) {
+                null
+            } catch (_: LinkageError) {
+                null
+            }
+            if (speech == null) emit(MicrophoneUpdate.Speech(speechStatus(
+                Instant.now(), SystemClock.elapsedRealtimeNanos(), DetectionAvailability.Unavailable)))
+            if (!OptionalSensor.Microphone.granted(context)) {
+                emitFeatures(SensorStatus.PermissionRequired)
+                return@flow
+            }
             val minimum = AudioRecord.getMinBufferSize(sampleRate, channel, format)
             check(minimum > 0)
             val input = AudioRecord(MediaRecorder.AudioSource.MIC, sampleRate, channel, format, maxOf(minimum, 8_000))
@@ -115,6 +133,7 @@ internal class AndroidMicrophoneSensor(private val context: Context) {
                     val now = SystemClock.elapsedRealtime()
                     if (now - lastInput > 300) {
                         window = AcousticWindow()
+                        speech?.reset()
                         waveform.fill(0f)
                         written = 0
                     }
@@ -124,6 +143,18 @@ internal class AndroidMicrophoneSensor(private val context: Context) {
                         for (index in 0 until count) {
                             waveform[written++] = block[index] / 32768f
                         }
+                    }
+                    try {
+                        speech?.accept(block, count)?.let {
+                            emit(MicrophoneUpdate.Speech(classifySpeech(it, Instant.now(), SystemClock.elapsedRealtimeNanos())))
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        runCatching { speech?.close() }
+                        speech = null
+                        emit(MicrophoneUpdate.Speech(speechStatus(
+                            Instant.now(), SystemClock.elapsedRealtimeNanos(), DetectionAvailability.Unavailable)))
                     }
                     block.fill(0)
                     if (window.count >= 4_000) {
@@ -147,7 +178,7 @@ internal class AndroidMicrophoneSensor(private val context: Context) {
                                 if (matches) DetectionOutcome.Detected else DetectionOutcome.NotDetected,
                                 score.score,
                                 observedAtNanos = timestamp,
-                                detail = DetectionDetail.Acoustic(score.pattern)
+                                detail = DetectionDetail.Acoustic(score.pattern, score.top)
                             )
                             emit(MicrophoneUpdate.Detection(Sample(result, timestamp)))
                         } catch (failure: CancellationException) {
@@ -179,6 +210,7 @@ internal class AndroidMicrophoneSensor(private val context: Context) {
                 runCatching { input.stop() }
                 runCatching { input.release() }
             }
+            runCatching { speech?.close() }
             runCatching { model?.close() }
         }
     }

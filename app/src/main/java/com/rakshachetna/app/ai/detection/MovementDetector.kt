@@ -14,6 +14,7 @@ internal data class MovementThresholds(
     val maximumGapMillis: Long = 250,
     val freeFallAcceleration: Double = 5.0,
     val impactAcceleration: Double = 24.0,
+    val impactRise: Double = 9.0,
     val rotationRadPerSecond: Double = 2.4,
     val quietAccelerationDeviation: Double = 0.65,
     val quietRotation: Double = 0.8,
@@ -45,7 +46,8 @@ internal data class MovementAnalysis(
     val possibleFall: Boolean?,
     val suddenShake: Boolean?,
     val unusualMovement: Boolean?,
-    val fallImpactNanos: Long? = null
+    val fallImpactNanos: Long? = null,
+    val abruptImpactNanos: Long? = null
 )
 
 internal class MovementDetector(private val thresholds: MovementThresholds = MovementThresholds()) {
@@ -76,14 +78,20 @@ internal class MovementDetector(private val thresholds: MovementThresholds = Mov
         val impact = if (canAssessFall) findFallImpact(accel, gyro) else null
         val fall = if (canAssessFall) impact != null else null
         val activity = if (complete) classifyActivity(accel, inactive) else null
+        val abruptImpact = accel.zipWithNext().lastOrNull { (before, after) ->
+            (nowNanos - after.elapsedNanos) in 0..1_400_000_000 &&
+                after.elapsedNanos - before.elapsedNanos <= 150_000_000 &&
+                after.value.magnitude >= thresholds.impactAcceleration &&
+                after.value.magnitude - before.value.magnitude >= thresholds.impactRise
+        }?.second?.elapsedNanos
         val unusual = if (!complete) null else {
             val recent = accel.takeLastMillis(1_400)
             val repeatedFastMotion = recent.count { it.value.magnitude >= thresholds.unusualAcceleration } >= 3 &&
                 features.accelerationVariance >= 12
-            fall == true || shake == true || recent.any { it.value.magnitude >= thresholds.impactAcceleration } ||
+            fall == true || shake == true || abruptImpact != null ||
                 (repeatedFastMotion && activity != MotionActivity.Running && activity != MotionActivity.Walking)
         }
-        return MovementAnalysis(features, activity, fall, shake, unusual, impact)
+        return MovementAnalysis(features, activity, fall, shake, unusual, impact, abruptImpact)
     }
 
     private fun recentSegment(samples: List<Sample<MotionVector>>, now: Long): List<Sample<MotionVector>> {

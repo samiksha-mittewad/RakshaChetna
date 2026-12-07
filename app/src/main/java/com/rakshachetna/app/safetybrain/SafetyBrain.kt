@@ -42,11 +42,12 @@ private data class Evidence(
     val contribution: RiskContribution,
     val nanos: Long,
     val persistent: Boolean = false,
-    val corroborates: Boolean = false
+    val corroborates: Boolean = false,
+    val requiresPersistentPeer: Boolean = false
 )
 
 private data class Transition(val target: RiskLevel, val since: Long)
-private data class FallEpisode(val impact: Long, var quietSince: Long? = null, var lastQuiet: Long? = null)
+private data class FallEpisode(val impact: Long, val fall: Boolean, var quietSince: Long? = null, var lastQuiet: Long? = null)
 
 /** Session-local, deterministic. Call from one owner with real observation timestamps. */
 internal class SafetyBrain(private val config: RiskConfiguration = RiskConfiguration()) {
@@ -63,20 +64,36 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
         val now = frame.elapsedNanos
         if (now <= lastFrame || frame.timestamp !in Instant.EPOCH..latestSupportedTime) return assessment
         lastFrame = now
+        val notes = mutableListOf<String>()
         for (result in frame.detections) {
             val time = result.observedAtNanos ?: continue
             if (valid(result, frame.timestamp, now, time)) windows.getValue(result.type).add(StampedDetection(time, result))
+            else notes += "${result.type.title} rejected: stale or invalid timestamp, score, or source."
         }
-        val retention = maxOf(config.fallMillis, config.contextMillis, config.signalMillis, config.coverageMillis)
+        val retention = maxOf(config.fallMillis, config.contextMillis, config.signalMillis, config.coverageMillis, config.speechMillis)
         windows.values.forEach { it.expire(now, retention) }
 
         val motion = windows.getValue(DetectionType.Activity).fresh(now, config.coverageMillis)
+        for ((type, window) in windows) {
+            val latest = window.latest ?: continue
+            val ttl = when (type) {
+                DetectionType.SpeechDistress -> config.speechMillis
+                DetectionType.Fall, DetectionType.Impact -> config.fallMillis
+                DetectionType.Context -> config.contextMillis
+                else -> config.signalMillis
+            }
+            if ((ageMillis(now, latest.nanos) ?: Long.MAX_VALUE) >= ttl) notes += "${type.title} evidence expired."
+        }
         val activity = motion?.result?.detail as? DetectionDetail.Activity
         val context = windows.getValue(DetectionType.Context).fresh(now, config.contextMillis)
             ?.result?.detail as? DetectionDetail.Context
         val adjustments = mutableListOf<RiskAdjustment>()
         val fall = fallEvidence(now, motion, activity, adjustments)
-        val acoustic = acousticEvidence(now)
+        val acoustic = listOfNotNull(acousticEvidence(now), speechEvidence(now)).maxByOrNull { it.contribution.points }
+        val sound = windows.getValue(DetectionType.AcousticEvent).fresh(now, config.coverageMillis)?.result
+        if (sound?.matched() == true && acousticEvidence(now) == null) {
+            notes += "Acoustic match filtered by class, score floor, or persistence."
+        }
         val text = textEvidence(now)
         val wearable = wearableTrack.update(frame.wearable, now, config.wearableMillis)
         val wearableEvidence = wearable?.takeIf { it.severity >= 0.5 }?.let {
@@ -106,7 +123,9 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
         val corroboration = signals.filter { it.corroborates && it.contribution.points >= 12.0 }
         val pairs = corroboration.flatMapIndexed { index, first ->
             corroboration.drop(index + 1).filter {
-                abs(it.nanos - first.nanos) / 1_000_000 <= config.correlationMillis
+                (!first.requiresPersistentPeer || it.persistent) &&
+                    (!it.requiresPersistentPeer || first.persistent) &&
+                    abs(it.nanos - first.nanos) / 1_000_000 <= config.correlationMillis
             }.map { first to it }
         }
         val persistentPair = pairs.any { (first, second) -> first.persistent && second.persistent }
@@ -136,7 +155,8 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
                 true -> ResponseConnectivity.ValidatedInternet
                 false -> ResponseConnectivity.UnvalidatedInternet
                 null -> ResponseConnectivity.Unknown
-            }
+            },
+            notes.distinct()
         ).also { assessment = it }
     }
 
@@ -157,10 +177,17 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
     ): Evidence? {
         val fallWindow = windows.getValue(DetectionType.Fall)
         val explicitLoss = fallWindow.latest?.result?.availability in setOf(DetectionAvailability.Unavailable, DetectionAvailability.Inactive)
-        if (explicitLoss) fallEpisode = null
+        if (explicitLoss && fallEpisode?.fall == true) fallEpisode = null
         val match = fallWindow.lastMatch { it.matched() && it.detail is DetectionDetail.Fall }
         val impact = (match?.result?.detail as? DetectionDetail.Fall)?.impactNanos
-        if (impact != null && impact > (fallEpisode?.impact ?: 0)) fallEpisode = FallEpisode(impact)
+        val impactOnly = windows.getValue(DetectionType.Impact).lastMatch { it.matched() }
+            ?.let { (it.result.detail as? DetectionDetail.Fall)?.impactNanos }
+        val current = fallEpisode
+        if (impact != null && (current == null || impact > current.impact || impact == current.impact && !current.fall)) {
+            fallEpisode = FallEpisode(impact, true)
+        } else if (impactOnly != null && (current == null || !current.fall && impactOnly > current.impact)) {
+            fallEpisode = FallEpisode(impactOnly, false)
+        }
         val episode = fallEpisode ?: return null
         val freshness = freshness(now, episode.impact, config.fallMillis, config.fallGraceMillis)
         if (freshness == 0.0) {
@@ -182,6 +209,12 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
         val quiet = episode.quietSince?.let { since ->
             episode.lastQuiet?.let { (ageMillis(it, since) ?: 0) >= config.fallInactivityMillis }
         } == true
+        if (!episode.fall) {
+            if (!quiet || episode.quietSince?.let { ageMillis(it, episode.impact) in 1L..3_000L } != true) return null
+            return Evidence(RiskContribution(RiskInput.Motion, config.impactQuietPoints * freshness,
+                "Abrupt phone impact followed by inactivity. A human fall is unconfirmed."),
+                episode.impact, corroborates = true, requiresPersistentPeer = true)
+        }
         val extra = if (quiet) config.inactivity.points * freshness else 0.0
         if (quiet) adjustments += RiskAdjustment(extra, "Prolonged phone inactivity followed the possible fall.")
         return Evidence(RiskContribution(RiskInput.Motion, config.fall.points * freshness + extra,
@@ -235,6 +268,18 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
             candidate(AcousticPattern.Scream, config.screamScoreFloor, config.scream, true),
             candidate(AcousticPattern.Crying, config.cryingScoreFloor, config.crying, false)
         ).maxByOrNull { it.contribution.points }
+    }
+
+    private fun speechEvidence(now: Long): Evidence? {
+        val window = windows.getValue(DetectionType.SpeechDistress)
+        val match = window.lastMatch { it.matched() } ?: return null
+        val repeated = (match.result.detail as? DetectionDetail.Speech)?.repeatedInUtterance == true ||
+            window.hasMatchBefore(match.nanos, 600..config.speechMillis, DetectionResult::matched)
+        val full = if (repeated) config.repeatedSpeechPoints else config.singleSpeechPoints
+        val points = full * freshness(now, match.nanos, config.speechMillis, config.speechGraceMillis)
+        return Evidence(RiskContribution(RiskInput.Acoustic, points,
+            if (repeated) "Repeated recognized emergency phrases." else "One recognized emergency phrase."),
+            match.nanos, persistent = repeated, corroborates = repeated)
     }
 
     private fun textEvidence(now: Long): Evidence? =
@@ -350,7 +395,7 @@ internal class SafetyBrain(private val config: RiskConfiguration = RiskConfigura
         ) return false
         val source = when (result.type) {
             DetectionType.Fall -> SignalSource.MotionSensors
-            DetectionType.AcousticEvent -> SignalSource.Microphone
+            DetectionType.AcousticEvent, DetectionType.SpeechDistress -> SignalSource.Microphone
             DetectionType.Context -> SignalSource.DeviceContext
             DetectionType.EmergencyText -> SignalSource.EmergencyTextInput
             else -> SignalSource.Accelerometer

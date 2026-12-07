@@ -215,6 +215,81 @@ class SafetyBrainTest {
         assertNull(monitor.state.value.assessment.index)
     }
 
+    @Test fun repeatedSpeechRaisesConcernWithoutCountingTwoMicrophoneModalities() {
+        val brain = SafetyBrain()
+        fun phrase(t: Long) = com.rakshachetna.app.ai.detection.classifySpeech("save me", at(t), time(t))
+        assertEquals(14, brain.assess(frame(1_000, phrase(1_000))).index)
+        assertEquals(14, brain.assess(frame(1_800, phrase(1_000))).index)
+        val repeated = brain.assess(frame(3_000, phrase(3_000), audio(3_000, AcousticPattern.Scream, 0.9)))
+        assertEquals(30, repeated.index)
+        assertEquals(listOf(RiskInput.Acoustic), repeated.contributingSignals.map { it.input })
+        assertTrue(repeated.contextualAdjustments.none { it.points > 0 })
+        val permissionLost = phrase(3_100).copy(availability = DetectionAvailability.Inactive, outcome = null, score = null)
+        val off = audio(3_100, null).copy(availability = DetectionAvailability.Inactive, outcome = null, score = null)
+        assertNull(brain.assess(frame(3_100, permissionLost, off)).index)
+    }
+
+    @Test fun speechClassifierRejectsConversationAndNegation() {
+        for (text in listOf("save me a seat", "do not save me", "hello how are you")) {
+            assertEquals(DetectionOutcome.NotDetected, com.rakshachetna.app.ai.detection.classifySpeech(text, at(1_000), time(1_000)).outcome)
+        }
+    }
+
+    @Test fun impactWithInactivityRaisesConcernWithoutClaimingFall() {
+        val brain = SafetyBrain()
+        val impact = motion(DetectionType.Impact, 1_000, true)
+            .copy(detail = DetectionDetail.Fall(time(900)))
+        assertNull(brain.assess(frame(1_000, impact, activity(1_000, inactive = true))).index)
+        for (t in listOf(1_800L, 2_600L)) brain.assess(frame(t, activity(t, inactive = true)))
+        val report = brain.assess(frame(3_400, activity(3_400, inactive = true)))
+        assertEquals(28, report.index)
+        assertTrue(report.contributingSignals.single().explanation.contains("human fall is unconfirmed"))
+    }
+
+    @Test fun groupedSpeechAndPromptQuietImpactCorroborateAfterDwell() {
+        val brain = SafetyBrain()
+        assertEquals(RiskLevel.LOW, brain.assess(frame(100, activity(100), audio(100, null))).level)
+        val impact = motion(DetectionType.Impact, 1_000, true).copy(detail = DetectionDetail.Fall(time(900)))
+        brain.assess(frame(1_000, impact, activity(1_000, inactive = true)))
+        listOf(1_800L, 2_600L).forEach { brain.assess(frame(it, activity(it, inactive = true))) }
+        val speech = com.rakshachetna.app.ai.detection.classifySpeech("save me help me", at(3_400), time(3_400))
+        val combined = brain.assess(frame(3_400, activity(3_400, inactive = true), speech))
+        assertEquals(70, combined.index)
+        assertTrue(combined.level < RiskLevel.HIGH)
+        brain.assess(frame(4_200, activity(4_200, inactive = true)))
+        val settled = brain.assess(frame(4_600, activity(4_600, inactive = true)))
+        assertEquals(RiskLevel.HIGH, settled.level)
+    }
+
+    @Test fun loneShoutDoesNotCorroborateAnAmbiguousImpact() {
+        val brain = SafetyBrain()
+        val impact = motion(DetectionType.Impact, 1_000, true).copy(detail = DetectionDetail.Fall(time(900)))
+        brain.assess(frame(1_000, impact, activity(1_000, inactive = true)))
+        listOf(1_800L, 2_600L).forEach { brain.assess(frame(it, activity(it, inactive = true))) }
+        val combined = brain.assess(frame(3_400, activity(3_400, inactive = true), audio(3_400, AcousticPattern.Scream, 0.85)))
+        assertTrue((combined.index ?: 100) < 55)
+        assertTrue(combined.contextualAdjustments.none { it.points > 0 })
+    }
+
+    @Test fun finalizedSpeechHandlesRepetitionWithoutForcingOrdinaryPhrases() {
+        val classifier = com.rakshachetna.app.ai.detection.EmergencyTextClassifier()
+        assertTrue(classifier.repeatsRequest("Save me! Help me!"))
+        assertFalse(classifier.repeatsRequest("save me a seat help me with the list"))
+        assertFalse(classifier.repeatsRequest("she said save me save me"))
+        for (phrase in listOf("somebody help", "मदद कीजिए", "मला मदत हवी आहे")) {
+            assertEquals(DetectionOutcome.Detected, classifier.classify(phrase, at(1_000)).outcome)
+        }
+    }
+
+    @Test fun overlappingVocalLabelsDoNotHideAQualifyingScream() {
+        val scores = FloatArray(521)
+        scores[10] = 0.67f
+        scores[11] = 0.62f
+        assertEquals(11, com.rakshachetna.app.ai.detection.selectVocalClass(scores))
+        scores[11] = 0.40f
+        assertEquals(10, com.rakshachetna.app.ai.detection.selectVocalClass(scores))
+    }
+
     private fun frame(t: Long, vararg detections: DetectionResult) = RiskFrame(at(t), time(t), detections.toList())
     private fun time(t: Long) = (10_000 + t) * 1_000_000
     private fun at(t: Long) = Instant.EPOCH.plusMillis(10_000 + t)

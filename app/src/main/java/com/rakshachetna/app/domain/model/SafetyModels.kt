@@ -20,4 +20,5 @@ internal enum class Appearance(val label: String) {
     System("System default"), Light("Light"), Dark("Dark")
 }
 
+@kotlinx.serialization.Serializable
 internal data class TrustedContact(val id: String, val name: String, val phone: String)

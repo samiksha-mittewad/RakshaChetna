@@ -52,7 +52,8 @@ internal class SensorDetectionPipeline {
             observedAtNanos = motion[MotionSensor.Accelerometer]?.lastOrNull()?.elapsedNanos
                 ?.takeIf { activity != null } ?: snapshot.elapsedNanos,
             detail = DetectionDetail.Activity(
-                activity?.pattern, analysis.features?.accelerationVariance?.let(::sqrt), analysis.features?.inactive
+                activity?.pattern, analysis.features?.accelerationVariance?.let(::sqrt), analysis.features?.inactive,
+                analysis.features?.peakAcceleration, analysis.features?.peakAngularVelocity
             )
         )
         values.value = listOf(
@@ -67,6 +68,11 @@ internal class SensorDetectionPipeline {
             motionResult(snapshot, DetectionType.AbnormalMotion, SignalSource.Accelerometer, analysis.unusualMovement, accelAvailability,
                 "An impact or unusual movement pattern matched. Its cause is unknown.",
                 "The configured movement pattern did not match.", "A recent continuous accelerometer window is required."),
+            motionResult(snapshot, DetectionType.Impact, SignalSource.Accelerometer,
+                analysis.features?.let { analysis.abruptImpactNanos != null }, accelAvailability,
+                "Abrupt phone impact. A phone drop alone is not a human fall.",
+                "No abrupt impact in the recent window.", "A fresh accelerometer window is required.",
+                analysis.abruptImpactNanos?.let { DetectionDetail.Fall(it) }),
             audioResult(snapshot, sound),
             analyzeContext(snapshot, activity)
         )

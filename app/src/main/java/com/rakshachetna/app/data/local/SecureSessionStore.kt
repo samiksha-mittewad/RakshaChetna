@@ -58,7 +58,7 @@ internal class SecureSessionStore(context: Context) : SessionManager {
         }
     }
 
-    suspend fun read(name: String): String? = withContext(Dispatchers.IO) {
+    suspend fun read(name: String, discardUnreadable: Boolean = true): String? = withContext(Dispatchers.IO) {
         synchronized(this@SecureSessionStore) {
             val file = AtomicFile(File(directory, name))
             try {
@@ -71,7 +71,8 @@ internal class SecureSessionStore(context: Context) : SessionManager {
                 }
             } catch (_: FileNotFoundException) {
                 null
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                if (!discardUnreadable) throw failure
                 file.delete()
                 null
             }

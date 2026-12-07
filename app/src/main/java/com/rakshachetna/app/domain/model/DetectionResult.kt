@@ -10,6 +10,8 @@ internal enum class DetectionType(val title: String) {
     AbnormalMotion("Unusual movement"),
     AcousticEvent("Acoustic events"),
     EmergencyText("Emergency text"),
+    SpeechDistress("Offline speech"),
+    Impact("Abrupt phone impact"),
     Context("Device context")
 }
 
@@ -27,11 +29,14 @@ internal sealed interface DetectionDetail {
     data class Activity(
         val pattern: ActivityPattern?,
         val accelerationDeviation: Double?,
-        val phoneInactive: Boolean?
+        val phoneInactive: Boolean?,
+        val peakAcceleration: Double? = null,
+        val peakRotation: Double? = null
     ) : DetectionDetail
 
     data class Fall(val impactNanos: Long) : DetectionDetail
-    data class Acoustic(val pattern: AcousticPattern) : DetectionDetail
+    data class Speech(val repeatedInUtterance: Boolean) : DetectionDetail
+    data class Acoustic(val pattern: AcousticPattern, val top: List<LabelScore> = emptyList()) : DetectionDetail
     data class Context(
         val location: SensorStatus,
         val daytime: Boolean?,

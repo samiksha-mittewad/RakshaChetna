@@ -10,12 +10,14 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.postgrest.Postgrest
 import io.ktor.client.engine.android.Android
+import kotlinx.coroutines.sync.Mutex
 
 internal const val ConfirmRedirect = "com.rakshachetna.app://auth/confirm"
 internal const val RecoveryRedirect = "com.rakshachetna.app://auth/recovery"
 
 internal class SupabaseBackend private constructor(context: Context) {
     val storage = SecureSessionStore(context)
+    val sessionActionLock = Mutex()
     val client = if (BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_PUBLISHABLE_KEY.isBlank()) {
         null
     } else createSupabaseClient(BuildConfig.SUPABASE_URL.trimEnd('/'), BuildConfig.SUPABASE_PUBLISHABLE_KEY) {

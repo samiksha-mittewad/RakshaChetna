@@ -7,6 +7,7 @@ import com.rakshachetna.app.data.remote.AccountContacts
 import com.rakshachetna.app.data.remote.ConfirmRedirect
 import com.rakshachetna.app.data.remote.RecoveryRedirect
 import com.rakshachetna.app.data.remote.SupabaseBackend
+import com.rakshachetna.app.data.repository.IncidentRepository
 import com.rakshachetna.app.domain.model.ScopedContacts
 import com.rakshachetna.app.domain.model.isValidContact
 import com.rakshachetna.app.domain.model.validEmail
@@ -23,6 +24,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.serialization.builtins.ListSerializer
+import com.rakshachetna.app.data.local.AccountCache
+import com.rakshachetna.app.domain.model.TrustedContact
+import io.github.jan.supabase.auth.status.RefreshFailureCause
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -33,13 +39,16 @@ internal data class AccountState(
     val recovery: Boolean = false,
     val busy: Boolean = false,
     val message: String? = null,
-    val refreshFailed: Boolean = false
+    val refreshFailed: Boolean = false,
+    val offlineOwner: String? = null
 ) {
-    val contactOwner get() = visibleAccountOwner(owner, restoring, recovery)
+    val contactOwner get() = visibleAccountOwner(owner ?: offlineOwner, restoring, recovery)
 }
 
 internal data class CloudContactsState(
     val data: ScopedContacts = ScopedContacts(),
+    val cachedAt: Long? = null,
+    val usingCache: Boolean = false,
     val busy: Boolean = false,
     val message: String? = null
 )
@@ -48,6 +57,9 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
     private val backend = SupabaseBackend.get(application)
     private val auth = backend.client?.auth
     private val cloud = backend.client?.let(::AccountContacts)
+    private val contactCache = AccountCache("contacts", ListSerializer(TrustedContact.serializer()),
+        { backend.storage.read(it) }, { name, value -> backend.storage.write(name, value) })
+    private var contactJob: Job? = null
     private val authUi = MutableStateFlow(AccountState(auth != null, auth != null))
     private val contactUi = MutableStateFlow(CloudContactsState())
     val state = authUi.asStateFlow()
@@ -64,11 +76,22 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
             recoveryRestored.await()
             auth.sessionStatus.collect { status ->
                 val owner = (status as? SessionStatus.Authenticated)?.session?.user?.id
-                val previous = authUi.value.owner
-                if (previous != owner) contactUi.value = CloudContactsState()
+                val previous = authUi.value.contactOwner
+                @Suppress("DEPRECATION")
+                val offline = if (status is SessionStatus.RefreshFailure && status.cause is RefreshFailureCause.NetworkError) {
+                    backend.storage.loadSession()?.user?.id
+                } else null
+                if (owner != null && previous != owner && !authUi.value.recovery) {
+                    IncidentRepository.get(getApplication<Application>()).resume(owner)
+                }
+                if (previous != (owner ?: offline)) {
+                    contactJob?.cancel()
+                    contactUi.value = CloudContactsState()
+                }
                 authUi.update {
                     it.copy(
                         owner = owner,
+                        offlineOwner = offline,
                         restoring = status is SessionStatus.Initializing,
                         refreshFailed = status is SessionStatus.RefreshFailure,
                         message = if (status is SessionStatus.RefreshFailure)
@@ -147,6 +170,10 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
     }
 
     fun logout() = run("The session could not be cleared. Try signing out again.") {
+        authUi.value.contactOwner?.let { IncidentRepository.get(getApplication<Application>()).pause(it) }
+        contactJob?.cancel()
+        contactUi.value = CloudContactsState()
+        authUi.update { it.copy(owner = null, offlineOwner = null) }
         com.rakshachetna.app.services.SafetyMonitoringService.stop(getApplication<Application>())
         try {
             if (currentSessionOrNull() != null) signOut()
@@ -160,7 +187,10 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
         message("Signed out on this device.")
     }
 
-    fun refreshContacts() = contactOperation { _, _ -> }
+    fun refreshContacts() = refreshContacts(allowNetwork = true)
+
+    fun refreshContacts(allowNetwork: Boolean) =
+        contactOperation(readOnly = true, allowNetwork = allowNetwork) { _, _ -> }
 
     fun saveContact(id: String?, name: String, phone: String) {
         if (!isValidContact(name, phone) || !validName(name)) return
@@ -169,21 +199,48 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
 
     fun removeContact(id: String) = contactOperation { repository, owner -> repository.remove(owner, id) }
 
-    private fun contactOperation(action: suspend (AccountContacts, String) -> Unit) {
+    private fun contactOperation(
+        readOnly: Boolean = false,
+        allowNetwork: Boolean = true,
+        action: suspend (AccountContacts, String) -> Unit
+    ) {
         val repository = cloud ?: return
         val snapshot = authUi.value
         val owner = snapshot.contactOwner ?: return
         if (snapshot.recovery || snapshot.busy || contactUi.value.busy) return
         contactUi.update { it.copy(busy = true, message = null) }
-        viewModelScope.launch {
+        contactJob = viewModelScope.launch {
             try {
+                if (contactUi.value.cachedAt == null) {
+                    val cached = try {
+                        contactCache.load(owner)
+                    } catch (failure: Exception) {
+                        if (failure is CancellationException) throw failure
+                        null
+                    }
+                    if (cached != null && authUi.value.contactOwner == owner) {
+                        contactUi.update { it.copy(data = ScopedContacts(owner, cached.data),
+                            cachedAt = cached.savedAt, usingCache = true) }
+                    }
+                }
+                if (!allowNetwork || auth?.currentSessionOrNull()?.user?.id != owner) {
+                    if (!readOnly) error("Online session required")
+                    contactUi.update { it.copy(busy = false, usingCache = true) }
+                    return@launch
+                }
                 action(repository, owner)
                 val rows = repository.list(owner)
-                if (authUi.value.owner == owner) contactUi.value = CloudContactsState(ScopedContacts(owner, rows))
+                if (authUi.value.contactOwner == owner) {
+                    contactCache.save(owner, rows)
+                    if (authUi.value.contactOwner == owner) {
+                        contactUi.value = CloudContactsState(ScopedContacts(owner, rows), cachedAt = System.currentTimeMillis())
+                    }
+                }
             } catch (failure: Exception) {
                 if (failure is CancellationException) throw failure
-                if (authUi.value.owner == owner) {
-                    contactUi.update { it.copy(busy = false, message = "Could not sync contacts. Check your connection and reload before retrying.") }
+                if (authUi.value.contactOwner == owner) {
+                    contactUi.update { it.copy(busy = false, usingCache = it.cachedAt != null,
+                        message = "Could not sync contacts. Check your connection and reload before retrying.") }
                 }
             }
         }
@@ -191,7 +248,7 @@ internal class AccountViewModel(application: Application) : AndroidViewModel(app
 
     private suspend fun endRecovery() {
         backend.storage.write("recovery", null)
-        authUi.update { it.copy(recovery = false, owner = null, refreshFailed = false) }
+        authUi.update { it.copy(recovery = false, owner = null, offlineOwner = null, refreshFailed = false) }
     }
 
     private fun message(text: String) { authUi.update { it.copy(message = text) } }

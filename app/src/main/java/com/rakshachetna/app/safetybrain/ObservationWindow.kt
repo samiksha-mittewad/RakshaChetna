@@ -40,6 +40,12 @@ internal class ObservationWindow {
     fun lastMatch(predicate: (DetectionResult) -> Boolean): StampedDetection? =
         samples.lastOrNull { it.result.availability == DetectionAvailability.Available && predicate(it.result) }
 
+    fun hasMatchBefore(nanos: Long, ageRange: LongRange, predicate: (DetectionResult) -> Boolean): Boolean =
+        samples.any {
+            it.nanos < nanos && ageMillis(nanos, it.nanos) in ageRange &&
+                it.result.availability == DetectionAvailability.Available && predicate(it.result)
+        }
+
     fun persistent(end: StampedDetection, config: RiskConfiguration, maxGap: Long, predicate: (DetectionResult) -> Boolean): Boolean {
         var newest = end.nanos
         var count = 0

@@ -11,7 +11,7 @@ internal fun Context.hasPermission(permission: String): Boolean =
 
 internal enum class OptionalSensor(val title: String, val explanation: String) {
     Location("Location", "Show coordinates and fix accuracy during this session. Approximate permission uses network location when available."),
-    Microphone("Microphone", "Measure sound level and short-window features during this session. Audio is processed in memory and is never saved or sent."),
+    Microphone("Microphone", "Measure sound features and recognize English emergency phrases offline. Audio and transcripts are not saved or sent."),
     Bluetooth("Bluetooth", "Read whether this phone’s Bluetooth adapter is on. The app does not scan for devices.");
 
     val permissions: Array<String> get() = when (this) {

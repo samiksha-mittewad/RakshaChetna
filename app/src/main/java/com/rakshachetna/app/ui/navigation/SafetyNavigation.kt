@@ -32,6 +32,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rakshachetna.app.core.PrototypeConfig
+import com.rakshachetna.app.data.remote.IncidentKind
+import com.rakshachetna.app.ui.IncidentViewModel
+import com.rakshachetna.app.ui.screens.SaveIncidentDialog
 import com.rakshachetna.app.ui.SafetyViewModel
 import com.rakshachetna.app.ui.components.SafetyIcon
 import com.rakshachetna.app.ui.components.Symbol
@@ -41,6 +44,15 @@ import com.rakshachetna.app.ui.screens.AuthScreen
 import com.rakshachetna.app.ui.screens.ContactsScreen
 import com.rakshachetna.app.ui.screens.DashboardScreen
 import com.rakshachetna.app.ui.screens.EmergencyDialog
+import com.rakshachetna.app.ui.screens.EmergencySettings
+import com.rakshachetna.app.ui.screens.SafetyPreferencesScreen
+import com.rakshachetna.app.emergency.EmergencyResponse
+import com.rakshachetna.app.services.MonitoringStatus
+import com.rakshachetna.app.domain.model.RiskLevel
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.rakshachetna.app.ui.screens.HeatMapScreen
 import com.rakshachetna.app.ui.screens.IncidentHistoryScreen
 import com.rakshachetna.app.ui.screens.MonitoringScreen
@@ -63,13 +75,18 @@ private const val Registration = "registration"
 private const val Reset = "reset"
 private const val Contacts = "contacts"
 private const val History = "history"
+private const val Preferences = "safety_preferences"
+private const val Wearable = "wearable"
 
 @Composable
-internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel) {
+internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel, incidents: IncidentViewModel) {
     val auth by account.state.collectAsStateWithLifecycle()
     val cloud by account.contacts.collectAsStateWithLifecycle()
     var emergency by rememberSaveable { mutableStateOf(false) }
-    if (emergency) EmergencyDialog { emergency = false }
+    if (emergency) EmergencyDialog(onDismiss = { emergency = false })
+    val incidentState by incidents.state.collectAsStateWithLifecycle()
+    val visibleIncidents = incidentState.takeIf { it.owner == auth.contactOwner }
+        ?: com.rakshachetna.app.ui.IncidentUiState(incidentState.configured)
 
     if (auth.recovery || auth.restoring) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
@@ -94,10 +111,59 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
     val monitoring = session.status
     val sensors = session.snapshot.motion.mapValues { it.value.status }
     val localContacts by model.contacts.collectAsStateWithLifecycle()
-    LaunchedEffect(auth.contactOwner, auth.busy) {
-        if (auth.contactOwner != null && !auth.busy) account.refreshContacts()
+    val cacheContext = LocalContext.current.applicationContext
+    LaunchedEffect(auth.contactOwner, auth.owner, auth.busy, cacheContext) {
+        if (auth.contactOwner != null && !auth.busy) {
+            com.rakshachetna.app.data.remote.validatedConnectivity(cacheContext).collect { online ->
+                account.refreshContacts(allowNetwork = online)
+                if (online && incidents.state.value.history.data != null) incidents.refreshHistory()
+                if (!online) incidents.markHistoryStale()
+            }
+        }
     }
     val appearance by model.appearance.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val settings = remember(context) { EmergencySettings(context) }
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val coordinator = remember { EmergencyResponse() }
+    val level = session.risk.assessment.level
+    var riskPrompt by remember { mutableStateOf<RiskLevel?>(null) }
+    var reviewEmergency by remember { mutableStateOf(false) }
+    LaunchedEffect(level, monitoring, settings.prompts, lifecycle) {
+        if (monitoring != MonitoringStatus.Listening || lifecycle != Lifecycle.State.RESUMED ||
+            level == RiskLevel.LOW || level == RiskLevel.UNASSESSED || !settings.prompts
+        ) riskPrompt = null
+        if (coordinator.observe(monitoring == MonitoringStatus.Listening, settings.prompts,
+                lifecycle == Lifecycle.State.RESUMED, level)) riskPrompt = level
+    }
+    val owner = visibleIncidents.owner
+    var saveRiskSos by remember(owner) { mutableStateOf(false) }
+    val emergencyContacts = auth.contactOwner?.let { cloud.data.forOwner(it) } ?: localContacts
+    if (!emergency && !reviewEmergency && !saveRiskSos) riskPrompt?.let { warning ->
+        com.rakshachetna.app.ui.screens.SafetyCheckDialog(warning, settings.seconds,
+            onCancel = { riskPrompt = null },
+            onConfirm = { riskPrompt = null; reviewEmergency = true })
+    }
+    if (reviewEmergency) EmergencyDialog(
+        onDismiss = { reviewEmergency = false },
+        onSaveSos = if (visibleIncidents.configured && owner != null) ({
+            reviewEmergency = false
+            incidents.clearMessage()
+            saveRiskSos = true
+        }) else null,
+        contacts = emergencyContacts,
+                    contactsCached = auth.contactOwner != null && cloud.usingCache && cloud.cachedAt != null,
+        location = { incidents.currentLocation(model.monitoringState.value) },
+                    audioAvailable = monitoring == MonitoringStatus.Off,
+                    audioOwner = auth.contactOwner
+    )
+    if (saveRiskSos && owner != null) SaveIncidentDialog(
+        IncidentKind.Sos, incidents.canIncludeLocation(session), visibleIncidents,
+        onDismiss = { saveRiskSos = false },
+        onSave = { location ->
+            incidents.save(IncidentKind.Sos, model.monitoringState.value, location, owner) { saveRiskSos = false }
+        }
+    )
 
     fun open(destination: String) {
         nav.navigate(destination) { launchSingleTop = true }
@@ -191,7 +257,34 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
                     onContacts = { open(Contacts) },
                     onHistory = { open(History) }
                 )
-                if (showEmergency) EmergencyDialog { showEmergency = false }
+                val owner = visibleIncidents.owner
+                var saveSos by remember(owner) { mutableStateOf(false) }
+                if (showEmergency) EmergencyDialog(
+                    onDismiss = { showEmergency = false },
+                    onSaveSos = if (visibleIncidents.configured && owner != null) ({
+                        showEmergency = false
+                        incidents.clearMessage()
+                        saveSos = true
+                    }) else null,
+                    contacts = emergencyContacts,
+                    contactsCached = auth.contactOwner != null && cloud.usingCache && cloud.cachedAt != null,
+                    location = { incidents.currentLocation(model.monitoringState.value) },
+                    audioAvailable = monitoring == MonitoringStatus.Off,
+                    audioOwner = auth.contactOwner
+                )
+                if (saveSos && owner != null) SaveIncidentDialog(
+                    IncidentKind.Sos, incidents.canIncludeLocation(session), visibleIncidents,
+                    onDismiss = { saveSos = false },
+                    onSave = { location ->
+                        incidents.save(IncidentKind.Sos, model.monitoringState.value, location, owner) { saveSos = false }
+                    }
+                )
+                LaunchedEffect(saveSos, visibleIncidents.message) {
+                    if (!saveSos) visibleIncidents.message?.let {
+                        snackbar.showSnackbar(it)
+                        incidents.clearMessage()
+                    }
+                }
             }
             composable(Tab.Monitor.name) {
                 val snapshot = session.snapshot
@@ -205,17 +298,22 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
                     onLocation = model::setLocationMonitoring,
                     onMicrophone = model::setMicrophoneMonitoring,
                     detections = detections,
+                    timeline = session.timeline,
                     risk = risk,
                     onClassifyText = model::classifyEmergencyText,
                     onClearText = model::clearTextDetection
                 )
             }
-            composable(Tab.Map.name) { HeatMapScreen() }
+            composable(Tab.Map.name) { HeatMapScreen(visibleIncidents, incidents) { open(Login) } }
             composable(Tab.Profile.name) {
                 ProfileScreen(
                     appearance, model::setAppearance, { open(Contacts) }, { open(History) }, { open(Login) },
-                    session, model::toggleMonitoring, { open(Tab.Monitor.name) }
+                    session, model::toggleMonitoring, { open(Tab.Monitor.name) }, { open(Preferences) }, { open(Wearable) }
                 )
+            }
+            composable(Wearable) { com.rakshachetna.app.ui.screens.WearableScreen(::back) }
+            composable(Preferences) {
+                key(auth.contactOwner) { SafetyPreferencesScreen(auth.contactOwner, settings, ::back) }
             }
             composable(Contacts) {
                 val owner = auth.contactOwner
@@ -228,11 +326,14 @@ internal fun SafetyNavigation(model: SafetyViewModel, account: AccountViewModel)
                         cloud = owner != null,
                         busy = owner != null && (cloud.busy || auth.busy),
                         message = if (owner == null) null else cloud.message,
+                        cached = owner != null && cloud.usingCache && cloud.cachedAt != null,
                         onReload = account::refreshContacts
                     )
                 }
             }
-            composable(History) { IncidentHistoryScreen(::back) }
+            composable(History) {
+                IncidentHistoryScreen(visibleIncidents, incidents, session, ::back) { open(Login) }
+            }
         }
     }
 }

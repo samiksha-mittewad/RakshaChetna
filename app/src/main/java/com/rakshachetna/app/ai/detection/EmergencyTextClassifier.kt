@@ -48,6 +48,12 @@ internal class EmergencyTextClassifier {
         )
     }
 
+    /** Count only clean, explicit help requests within a single finalized utterance. */
+    fun repeatsRequest(input: String): Boolean {
+        val phrase = words(Normalizer.normalize(input, Normalizer.Form.NFC).lowercase(Locale.ROOT))
+        return cleanRepeat.matches(phrase)
+    }
+
     private fun result(
         at: Instant, availability: DetectionAvailability, explanation: String, detected: Boolean? = null
     ) = DetectionResult(
@@ -69,8 +75,12 @@ internal class EmergencyTextClassifier {
         fun words(text: String) = tokens.findAll(text).joinToString(" ") { it.value }
         fun phrases(vararg values: String) = values.map(::words).toSet()
 
+        private val directRepeat = "(?:save me|help me|please help|somebody help|someone help)"
+        val cleanRepeat = Regex("$directRepeat(?: $directRepeat)+")
+
         val requestPhrases = phrases(
-            "help me", "i need help", "please help", "call the police", "call police",
+            "help me", "save me", "somebody help", "someone help", "i am in danger", "i m in danger",
+            "मदद कीजिए", "बचाइए मुझे", "बचाओ मुझे", "मला वाचवा लवकर", "मदत हवी आहे", "मदत करा", "i need help", "please help", "call the police", "call police",
             "call an ambulance", "send an ambulance", "call emergency services", "send help",
             "मेरी मदद करो", "कृपया मदद करें", "मुझे मदद चाहिए", "मुझे बचाओ", "पुलिस को बुलाओ",
             "पुलिस बुलाओ", "एम्बुलेंस बुलाओ",
@@ -95,14 +105,16 @@ internal class EmergencyTextClassifier {
         )
 
         val ordinaryPhrases = phrases(
-            "with my homework", "with homework", "with the homework", "with my assignment",
+            "save me a seat", "save me some", "save me time", "save me money", "help me up with",
+            "help me with", "when i say", "say help me", "say save me", "with my homework", "with homework", "with the homework", "with my assignment",
             "with my project", "with this recipe", "with cooking", "with my phone",
             "गृहकार्य", "होमवर्क", "प्रोजेक्ट", "अभ्यास", "गणित", "स्वयंपाक"
         )
 
         val examplePhrases = phrases(
-            "in the movie", "in a movie", "movie quote", "in the story", "for a drill",
+            "on television", "on tv", "in the movie", "in a movie", "movie quote", "in the story", "for a drill",
             "example phrase", "for practice", "how to say", "what does", "lyrics",
+            "she said", "he said", "they said", "movie scene", "song goes", "i am reading",
             "फिल्म में", "कहानी में", "उदाहरण", "सरावासाठी", "चित्रपटात", "उदाहरणार्थ"
         )
     }

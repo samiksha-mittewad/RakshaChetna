@@ -70,6 +70,8 @@ internal class ForegroundMonitoringSession(
     private var locationEnabled = false
     private var microphoneEnabled = false
     private var audio: Reading<AcousticFeatures> = idleAudio()
+    private var speechDetection: DetectionResult? = null
+    private val diagnostics = com.rakshachetna.app.domain.model.DiagnosticTimeline()
     private var soundDetection: Sample<DetectionResult>? = null
 
     fun toggle() {
@@ -105,6 +107,7 @@ internal class ForegroundMonitoringSession(
         audioJob?.cancel()
         microphoneEnabled = enabled && OptionalSensor.Microphone.granted(context)
         soundDetection = null
+        speechDetection = null
         audio = if (microphoneEnabled) Reading(SensorStatus.Waiting) else idleAudio()
         if (microphoneEnabled) {
             audioJob = scope.launch {
@@ -116,6 +119,7 @@ internal class ForegroundMonitoringSession(
                                     SensorStatus.Error, SensorStatus.Unavailable)) microphoneEnabled = false
                         }
                         is MicrophoneUpdate.Detection -> soundDetection = update.sample
+                        is MicrophoneUpdate.Speech -> speechDetection = update.result
                     }
                 }
             }
@@ -135,8 +139,10 @@ internal class ForegroundMonitoringSession(
         microphoneEnabled = false
         audio = idleAudio()
         soundDetection = null
+        speechDetection = null
         manualText = null
         issue = null
+        diagnostics.clear()
         detection.reset()
         risk.stop(Instant.now())
         frames.value = idleSnapshot()
@@ -158,6 +164,7 @@ internal class ForegroundMonitoringSession(
             microphoneEnabled = false
             audio = Reading(SensorStatus.PermissionRequired)
             soundDetection = null
+        speechDetection = null
         }
         val now = SystemClock.elapsedRealtimeNanos()
         val motionFrame = motion.readings().mapValues { (_, latest) -> latest.synchronizedAt(now, 1_500) }
@@ -183,9 +190,20 @@ internal class ForegroundMonitoringSession(
         frames.value = frame
         motionStatuses.value = statuses(frame)
         detection.update(frame, motion.analysisSamples(), soundDetection, forceDetection)
-        val evidence = manualText?.let { detection.results.value + it } ?: detection.results.value
+        val speech = speechDetection?.takeIf { microphoneEnabled } ?: com.rakshachetna.app.ai.detection.speechStatus(
+            timestamp, now, if (microphoneEnabled) com.rakshachetna.app.domain.model.DetectionAvailability.Waiting
+            else com.rakshachetna.app.domain.model.DetectionAvailability.Inactive
+        )
+        val live = detection.results.value + speech
+        val evidence = live + listOfNotNull(manualText)
         risk.update(RiskFrame(timestamp, now, evidence))
-        onState(MonitoringState(status.value, frame, detection.results.value, riskState.value, issue))
+        val assessment = riskState.value.assessment
+        val matches = live.filter { it.outcome == com.rakshachetna.app.domain.model.DetectionOutcome.Detected }
+            .joinToString { it.type.title }
+        val factors = assessment.contributingSignals.joinToString { it.explanation }
+        val timeline = diagnostics.observe(timestamp,
+            "${assessment.level.label} · ${assessment.index ?: "—"} · ${matches.ifEmpty { "No active matches" }} · ${factors.ifEmpty { assessment.explanation }}")
+        onState(MonitoringState(status.value, frame, live, riskState.value, issue, timeline))
     }
 
     private fun idleAudio(): Reading<AcousticFeatures> =
