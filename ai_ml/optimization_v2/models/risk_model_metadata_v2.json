@@ -1,0 +1,239 @@
+{
+    "project": "RakshaChetna",
+    "version": "2.0",
+    "model_type": "RandomForestClassifier",
+    "feature_names": [
+        "activity_stationary_prob",
+        "activity_dynamic_prob",
+        "activity_transition_prob",
+        "activity_lying_prob",
+        "activity_rapid_posture_proxy",
+        "activity_confidence",
+        "voice_fear_prob",
+        "voice_anger_prob",
+        "voice_sadness_prob",
+        "voice_distress_proxy",
+        "voice_calm_prob",
+        "voice_positive_prob",
+        "voice_confidence",
+        "heart_rate_bpm",
+        "physio_stress_prob",
+        "physio_baseline_prob",
+        "physio_amusement_prob",
+        "physio_confidence",
+        "fall_score",
+        "is_night",
+        "location_isolation_score",
+        "exercise_context",
+        "activity_available",
+        "voice_available",
+        "heart_rate_available",
+        "stress_available",
+        "fall_available",
+        "heart_rate_elevation_proxy",
+        "non_exercise_hr_elevation",
+        "voice_physio_interaction",
+        "movement_voice_interaction",
+        "movement_physio_interaction",
+        "context_distress_interaction",
+        "fall_voice_interaction",
+        "fall_physio_interaction"
+    ],
+    "feature_count": 35,
+    "risk_levels": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+    ],
+    "model_classes": [
+        "CRITICAL",
+        "HIGH",
+        "LOW",
+        "MEDIUM"
+    ],
+    "modalities": [
+        "activity",
+        "voice",
+        "heart_rate",
+        "stress",
+        "fall"
+    ],
+    "availability_features": [
+        "activity_available",
+        "voice_available",
+        "heart_rate_available",
+        "stress_available",
+        "fall_available"
+    ],
+    "sensor_dropout_rates": {
+        "activity": 0.05,
+        "voice": 0.25,
+        "heart_rate": 0.3,
+        "stress": 0.35,
+        "fall": 0.15
+    },
+    "all_sensors_missing_policy": "UNKNOWN",
+    "missing_sensor_fill_value": 0,
+    "fall_score_training_scope": "recording_maximum",
+    "training_rows": 14396,
+    "validation_rows": 4800,
+    "test_rows": 4796,
+    "scenario_templates": 24,
+    "synthetic_fusion": true,
+    "synchronized_multimodal_data": false,
+    "real_world_validated": false,
+    "sklearn_version": "1.6.1",
+    "random_state": 42,
+    "model_sha256": "3c5f48e19a3488bad39c69132390c2b2ecfb2e0ea0ec71bff78fcec6982675d9",
+    "metrics": {
+        "validation": {
+            "accuracy": 0.736875,
+            "balanced_accuracy": 0.736875,
+            "macro_f1": 0.7387337315659844,
+            "critical_recall": 0.8491666666666666,
+            "urgent_recall": 0.89625,
+            "urgent_false_negatives": 249,
+            "urgent_false_positives": 229,
+            "classification_report": {
+                "LOW": {
+                    "precision": 0.7541789577187807,
+                    "recall": 0.6391666666666667,
+                    "f1-score": 0.6919260261614795,
+                    "support": 1200.0
+                },
+                "MEDIUM": {
+                    "precision": 0.6065573770491803,
+                    "recall": 0.7091666666666666,
+                    "f1-score": 0.653860929696504,
+                    "support": 1200.0
+                },
+                "HIGH": {
+                    "precision": 0.7217321571772254,
+                    "recall": 0.75,
+                    "f1-score": 0.7355946056395587,
+                    "support": 1200.0
+                },
+                "CRITICAL": {
+                    "precision": 0.8993821712268314,
+                    "recall": 0.8491666666666666,
+                    "f1-score": 0.8735533647663952,
+                    "support": 1200.0
+                },
+                "accuracy": 0.736875,
+                "macro avg": {
+                    "precision": 0.7454626657930045,
+                    "recall": 0.736875,
+                    "f1-score": 0.7387337315659843,
+                    "support": 4800.0
+                },
+                "weighted avg": {
+                    "precision": 0.7454626657930044,
+                    "recall": 0.736875,
+                    "f1-score": 0.7387337315659842,
+                    "support": 4800.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    767,
+                    367,
+                    55,
+                    11
+                ],
+                [
+                    186,
+                    851,
+                    153,
+                    10
+                ],
+                [
+                    50,
+                    157,
+                    900,
+                    93
+                ],
+                [
+                    14,
+                    28,
+                    139,
+                    1019
+                ]
+            ]
+        },
+        "test": {
+            "accuracy": 0.7231025854879066,
+            "balanced_accuracy": 0.7231764746800222,
+            "macro_f1": 0.7227243519723352,
+            "critical_recall": 0.8647746243739566,
+            "urgent_recall": 0.924457429048414,
+            "urgent_false_negatives": 181,
+            "urgent_false_positives": 338,
+            "classification_report": {
+                "LOW": {
+                    "precision": 0.7637088733798604,
+                    "recall": 0.6383333333333333,
+                    "f1-score": 0.6954153427144802,
+                    "support": 1200.0
+                },
+                "MEDIUM": {
+                    "precision": 0.6104838709677419,
+                    "recall": 0.6308333333333334,
+                    "f1-score": 0.6204918032786885,
+                    "support": 1200.0
+                },
+                "HIGH": {
+                    "precision": 0.6834586466165413,
+                    "recall": 0.7587646076794657,
+                    "f1-score": 0.7191455696202531,
+                    "support": 1198.0
+                },
+                "CRITICAL": {
+                    "precision": 0.8470973017170891,
+                    "recall": 0.8647746243739566,
+                    "f1-score": 0.8558446922759191,
+                    "support": 1198.0
+                },
+                "accuracy": 0.7231025854879066,
+                "macro avg": {
+                    "precision": 0.7261871731703082,
+                    "recall": 0.7231764746800222,
+                    "f1-score": 0.7227243519723353,
+                    "support": 4796.0
+                },
+                "weighted avg": {
+                    "precision": 0.7261545703337806,
+                    "recall": 0.7231025854879066,
+                    "f1-score": 0.7226703313059667,
+                    "support": 4796.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    766,
+                    345,
+                    62,
+                    27
+                ],
+                [
+                    194,
+                    757,
+                    218,
+                    31
+                ],
+                [
+                    38,
+                    122,
+                    909,
+                    129
+                ],
+                [
+                    5,
+                    16,
+                    141,
+                    1036
+                ]
+            ]
+        }
+    }
+}

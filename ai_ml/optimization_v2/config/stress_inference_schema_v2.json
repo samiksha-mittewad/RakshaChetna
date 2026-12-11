@@ -1,0 +1,149 @@
+{
+    "project": "RakshaChetna",
+    "module": "physiological_stress",
+    "version": "2.0.0",
+    "input_type": "engineered_feature_dataframe",
+    "feature_count": 68,
+    "feature_names": [
+        "bvp_mean",
+        "bvp_std",
+        "bvp_min",
+        "bvp_max",
+        "bvp_median",
+        "bvp_range",
+        "bvp_rms",
+        "bvp_iqr",
+        "spectral_hr_bpm",
+        "bvp_band_power",
+        "bvp_peak_power",
+        "bvp_spectral_concentration",
+        "bvp_peak_count",
+        "peak_hr_bpm",
+        "pulse_interval_mean",
+        "pulse_interval_std",
+        "pulse_interval_count",
+        "pulse_interval_valid_fraction",
+        "pulse_hr_bpm",
+        "pulse_sdnn_ms",
+        "pulse_rmssd_ms",
+        "pulse_pnn50",
+        "eda_mean",
+        "eda_std",
+        "eda_min",
+        "eda_max",
+        "eda_median",
+        "eda_range",
+        "eda_rms",
+        "eda_iqr",
+        "eda_tonic_mean",
+        "eda_tonic_std",
+        "eda_tonic_min",
+        "eda_tonic_max",
+        "eda_tonic_median",
+        "eda_tonic_range",
+        "eda_tonic_rms",
+        "eda_tonic_iqr",
+        "eda_phasic_mean",
+        "eda_phasic_std",
+        "eda_phasic_min",
+        "eda_phasic_max",
+        "eda_phasic_median",
+        "eda_phasic_range",
+        "eda_phasic_rms",
+        "eda_phasic_iqr",
+        "eda_peak_count",
+        "eda_peak_rate_per_min",
+        "eda_mean_peak_prominence",
+        "eda_slope",
+        "temperature_mean",
+        "temperature_std",
+        "temperature_min",
+        "temperature_max",
+        "temperature_median",
+        "temperature_range",
+        "temperature_rms",
+        "temperature_iqr",
+        "temperature_slope",
+        "temperature_change",
+        "wrist_acc_mean",
+        "wrist_acc_std",
+        "wrist_acc_min",
+        "wrist_acc_max",
+        "wrist_acc_median",
+        "wrist_acc_range",
+        "wrist_acc_rms",
+        "wrist_acc_iqr"
+    ],
+    "feature_dtype": "numeric_finite",
+    "automatic_feature_reordering": true,
+    "missing_features_allowed": false,
+    "extra_features_allowed": false,
+    "nan_allowed": false,
+    "infinite_values_allowed": false,
+    "sampling_rates_hz": {
+        "bvp": 64,
+        "eda": 4,
+        "temperature": 4,
+        "accelerometer": 32
+    },
+    "window_seconds": 60,
+    "stride_seconds": 30,
+    "class_encoding": {
+        "amusement": 0,
+        "baseline": 1,
+        "stress": 2
+    },
+    "calibration_method": "isotonic",
+    "calibration_scope": "binary_stress_probability_only",
+    "descriptive_decision_threshold": 0.5,
+    "outputs": {
+        "physio_stress_prob": {
+            "type": "float",
+            "range": [
+                0.0,
+                1.0
+            ],
+            "calibrated": true,
+            "purpose": "primary_multimodal_fusion_feature"
+        },
+        "physio_non_stress_prob": {
+            "type": "float",
+            "range": [
+                0.0,
+                1.0
+            ],
+            "derived_from": "1 - physio_stress_prob"
+        },
+        "stress_detected": {
+            "type": "boolean",
+            "purpose": "descriptive_classification_only"
+        },
+        "stress_raw_prob_amusement": {
+            "type": "float",
+            "calibrated": false,
+            "purpose": "diagnostics"
+        },
+        "stress_raw_prob_baseline": {
+            "type": "float",
+            "calibrated": false,
+            "purpose": "diagnostics"
+        },
+        "stress_raw_prob_stress": {
+            "type": "float",
+            "calibrated": false,
+            "purpose": "diagnostics"
+        }
+    },
+    "fusion_contract": {
+        "recommended_primary_feature": "physio_stress_prob",
+        "availability_feature": "stress_available",
+        "availability_generated_by": "upstream_sensor_quality_and_freshness_checks",
+        "missing_sensor_policy": "unavailable_not_zero_stress",
+        "raw_multiclass_probabilities": "diagnostic_only",
+        "mix_calibrated_and_raw_as_distribution": false,
+        "standalone_sos_trigger": false
+    },
+    "raw_signal_preprocessing_included": false,
+    "signal_quality_validation_included": false,
+    "wearable_integration_completed": false
+}

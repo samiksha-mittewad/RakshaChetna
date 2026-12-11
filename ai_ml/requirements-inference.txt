@@ -1,0 +1,12 @@
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+scikit-learn==1.6.1
+joblib==1.6.0
+xgboost==3.4.1
+fastapi==0.167.0
+starlette==1.10.0
+uvicorn==0.56.0
+pydantic==2.14.4
+# Used by FastAPI TestClient in the verification suite.
+httpx==0.29.0

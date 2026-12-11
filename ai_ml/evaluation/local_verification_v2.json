@@ -1,0 +1,137 @@
+{
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1",
+    "fastapi": "0.167.0",
+    "starlette": "1.10.0",
+    "uvicorn": "0.56.0",
+    "pydantic": "2.14.4",
+    "httpx": "0.29.0"
+  },
+  "model_verification": {
+    "integrity": {
+      "checked": 477,
+      "mode": "full",
+      "failures": []
+    },
+    "models": {
+      "activity": {
+        "passed": true,
+        "input": "synthetic feature smoke test",
+        "features": 116,
+        "predicted_class": "lying"
+      },
+      "voice": {
+        "passed": true,
+        "input": "synthetic feature smoke test",
+        "features": 1773,
+        "predicted_class": "fearful"
+      },
+      "heart_rate": {
+        "passed": true,
+        "input": "synthetic feature smoke test",
+        "features": 40,
+        "spectral_bpm": 75.0,
+        "residual": 0.00849388912320137,
+        "bpm": 75.0084938891232
+      },
+      "stress": {
+        "passed": true,
+        "input": "synthetic feature smoke test",
+        "features": 68,
+        "calibrated_stress_prob": 0.07792207792207792
+      },
+      "fall": {
+        "passed": true,
+        "input": "synthetic feature smoke test",
+        "features": 242,
+        "fall_score": 0.0,
+        "recording_threshold": 0.15999999999999998
+      },
+      "risk": {
+        "passed": true,
+        "input": "exported fusion scenarios",
+        "features": 35,
+        "scenario_predictions": {
+          "LOW": {
+            "raw_risk": "LOW",
+            "risk_score": 11.59,
+            "confidence": 0.7972,
+            "probabilities": {
+              "CRITICAL": 0.033502613379622875,
+              "HIGH": 0.07783831807185862,
+              "LOW": 0.7971569945759579,
+              "MEDIUM": 0.09150207397256031
+            },
+            "available_modalities": 5
+          },
+          "MEDIUM": {
+            "raw_risk": "MEDIUM",
+            "risk_score": 38.26,
+            "confidence": 0.6485,
+            "probabilities": {
+              "CRITICAL": 0.04270838077297572,
+              "HIGH": 0.18562901540460194,
+              "LOW": 0.12318691478383981,
+              "MEDIUM": 0.6484756890385822
+            },
+            "available_modalities": 5
+          },
+          "HIGH": {
+            "raw_risk": "HIGH",
+            "risk_score": 56.73,
+            "confidence": 0.4619,
+            "probabilities": {
+              "CRITICAL": 0.14217772962150502,
+              "HIGH": 0.46186110364517985,
+              "LOW": 0.04437625706586836,
+              "MEDIUM": 0.35158490966744665
+            },
+            "available_modalities": 3
+          },
+          "CRITICAL": {
+            "raw_risk": "CRITICAL",
+            "risk_score": 92.68,
+            "confidence": 0.8133,
+            "probabilities": {
+              "CRITICAL": 0.8132924757579486,
+              "HIGH": 0.16707285698708957,
+              "LOW": 0.013363992915633085,
+              "MEDIUM": 0.006270674339328322
+            },
+            "available_modalities": 2
+          }
+        }
+      }
+    },
+    "passed": true
+  },
+  "tests": {
+    "run": 15,
+    "passed": [
+      "ai_ml.tests.test_deployment_v2.APITests.test_all_demo_scenarios_and_missing_sensors",
+      "ai_ml.tests.test_deployment_v2.APITests.test_escalation_and_independent_sessions",
+      "ai_ml.tests.test_deployment_v2.APITests.test_health_documentation_and_openapi",
+      "ai_ml.tests.test_deployment_v2.APITests.test_risk_processed_payload_and_json_serialization",
+      "ai_ml.tests.test_deployment_v2.APITests.test_risk_validation_and_no_invalid_session_allocation",
+      "ai_ml.tests.test_deployment_v2.APITests.test_session_capacity_and_history_bound",
+      "ai_ml.tests.test_deployment_v2.APITests.test_session_ids_and_unknown_sessions",
+      "ai_ml.tests.test_deployment_v2.APITests.test_sos_acknowledgement_status_and_history",
+      "ai_ml.tests.test_deployment_v2.APITests.test_timestamp_order_and_thread_safety",
+      "ai_ml.tests.test_deployment_v2.RiskEngineTests.test_escalation_and_sensor_loss_during_high",
+      "ai_ml.tests.test_deployment_v2.RiskEngineTests.test_exported_scenarios_probabilities_order_and_repeatability",
+      "ai_ml.tests.test_deployment_v2.RiskEngineTests.test_immediate_critical_latch_acknowledgement_and_recovery",
+      "ai_ml.tests.test_deployment_v2.RiskEngineTests.test_invalid_feature_inputs",
+      "ai_ml.tests.test_deployment_v2.RiskEngineTests.test_manual_sos_timestamp_validation_and_independence",
+      "ai_ml.tests.test_deployment_v2.RiskEngineTests.test_missing_modalities_are_zero_filled_and_derived_features_rebuilt"
+    ],
+    "failures": [],
+    "errors": []
+  },
+  "passed": true
+}

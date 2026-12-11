@@ -1,0 +1,21 @@
+# Preserve manifest-verified artifact bytes across checkouts.
+config/heart_rate_inference_schema_v2.json -text
+config/stress_inference_schema_v2.json -text
+deployment/demo_scenarios.json -text
+deployment/final_fusion_schema_v2.json -text
+deployment/risk_engine.py -text
+evaluation/activity_final_evaluation/activity_v2_overall_metrics.csv -text
+evaluation/fall_final_evaluation/fall_final_metrics.json -text
+evaluation/heart_rate_final_evaluation/heart_v2_final_metrics.csv -text
+evaluation/risk_final/risk_final_metrics_v2.json -text
+evaluation/stress_final_evaluation/stress_binary_metrics.csv -text
+evaluation/voice_calibration/voice_calibrated_metrics.csv -text
+evaluation/voice_final_evaluation/voice_v2_emotion_proxy_metrics.json -text
+evaluation/voice_final_evaluation/voice_v2_overall_metrics.csv -text
+export_manifest.json -text
+models/activity_model_metadata_v2.json -text
+models/fall_model_metadata_v2.json -text
+models/heart_rate_model_metadata_v2.json -text
+models/risk_model_metadata_v2.json -text
+models/stress_model_metadata_v2.json -text
+models/voice_model_metadata_v2.json -text
