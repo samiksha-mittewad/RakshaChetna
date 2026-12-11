@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import os
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -11,7 +12,9 @@ from sqlalchemy.exc import IntegrityError, ProgrammingError
 from app.api.incident_dependencies import UserRateLimit
 from app.core.config import Settings
 from app.main import create_app
+from app.schemas.incident import EvidenceInput
 from app.services.auth import InvalidToken, VerifiedUser
+from app.services.incidents import payload_hash
 
 PATH = "/api/v1/incidents"
 FIRST, SECOND = uuid4(), uuid4()
@@ -202,3 +205,47 @@ async def test_sos_alert_truthfulness_and_evidence(api):
     assert delete.status_code == 204
     assert (await client.get(parent + "/evidence", headers=AUTH)).json()["items"] == []
     assert (await client.post(parent + "/evidence", json=evidence, headers=AUTH)).status_code == 410
+
+
+def test_legacy_evidence_payload_hash_is_stable():
+    evidence = EvidenceInput(
+        id=uuid4(),
+        captured_at=datetime.now(UTC),
+        media_type="image/jpeg",
+        size_bytes=12,
+        sha256="f" * 64,
+    )
+    parent = uuid4()
+    old_payload = evidence.model_dump_json(
+        exclude={"recording_origin", "duration_ms", "activation_reason"}
+    )
+    assert (
+        payload_hash(evidence, parent)
+        == hashlib.sha256(f"{parent}:{old_payload}".encode()).hexdigest()
+    )
+    extended = evidence.model_copy(update={"recording_origin": "automatic", "duration_ms": 250})
+    assert payload_hash(extended, parent) != payload_hash(evidence, parent)
+
+
+@pytest.mark.anyio
+async def test_recording_metadata_sync(api):
+    client, _ = api
+    sos = incident(kind="sos")
+    assert (await client.post(PATH, json=sos, headers=AUTH)).status_code == 201
+    endpoint = f"{PATH}/{sos['id']}/evidence"
+    metadata = {
+        "id": str(uuid4()),
+        "media_type": "audio/mp4",
+        "size_bytes": 512,
+        "sha256": "a" * 64,
+        "captured_at": sos["occurred_at"],
+        "recording_origin": "automatic",
+        "duration_ms": 1000,
+        "activation_reason": "Device-detected anomaly",
+    }
+    first = await client.post(endpoint, headers=AUTH, json=metadata)
+    assert first.status_code == 201
+    assert first.json()["recording_origin"] == "automatic"
+    assert first.json()["duration_ms"] == 1000
+    assert (await client.post(endpoint, headers=AUTH, json=metadata)).status_code == 200
+    assert (await client.get(endpoint, headers=OTHER)).status_code == 404

@@ -96,5 +96,24 @@ This is a development checkpoint. Release approval and the remaining open checks
 
 ## Follow-up
 
+### Collective backend development checkpoint
+
+- [x] Implement owner-only profiles with optional legacy-name and SOS-preference initialization, plus Supabase-authoritative verification reads.
+- [x] Add multiple approved responder roles, private admin bootstrap configuration, self-review protection, suspension and audit records.
+- [x] Implement locality matching, idempotent assistance creation, concurrent acknowledgement, cancellation, expiration and consent-gated assigned location. Notification delivery remains inbox-only.
+- [x] Add moderated contributions, public-source provenance and a separate thresholded community map. Import no unverified datasets.
+- [x] Extend evidence metadata while preserving legacy replay hashes. Keep recordings local.
+- [x] Rehearse additive revision 0003, downgrade and re-upgrade on disposable PostgreSQL. Verify migration drift, RLS and workflow behavior with the restricted role.
+- [x] Final local verification passed with 59 tests and zero skips on disposable PostgreSQL. Ruff lint and format, dependency checks, Docker build and image OpenAPI smoke, and Git diff checks passed. One existing Starlette TestClient deprecation warning remains.
+- [x] On 2026-12-11, confirmed the existing hosted project is on `0002_incident_storage` in a read-only transaction. Confirmed new tables and evidence columns are absent, and verified the hosted runtime TLS connection and privilege guard.
+- [x] Generated and reviewed the offline 0002-to-0003 SQL. It adds seven tables, 17 RLS policies, and three nullable evidence fields without rewriting existing records. New grants target the runtime role and new objects.
+- [x] Prepared the ordered rollout, manual Git commands, Render settings, admin bootstrap, read-only hosted smoke commands, and Android contracts.
+- [ ] Obtain explicit approval, then apply revision 0003 with the hosted migration role and redeploy.
+- [ ] Configure the backend publishable key and trusted administrator UUIDs in Render, then run hosted read-only user and admin smoke checks.
+- [ ] Verify real email confirmation and recovery, and phone OTP when an approved SMS provider is available. Push delivery and a verified Bibvewadi dataset remain separate follow-ups.
+- [ ] Integrate the new Android screens and test hosted workflows on-device. Configure push delivery and an expired-location retention policy before relying on the inbox beyond the prototype.
+
+### Existing infrastructure follow-up
+
 - [ ] Review the pooler-to-database TLS setting and coordinate any SSL-enforcement change separately.
 - [ ] Review and rehearse the application-owned migration baseline before any upgrade or stamp.

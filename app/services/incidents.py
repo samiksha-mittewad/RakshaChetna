@@ -9,11 +9,19 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models.incident import Alert, Evidence, Incident
-from app.schemas.incident import HeatCell, HeatMap, IncidentReport
+from app.schemas.incident import EvidenceInput, HeatCell, HeatMap, IncidentReport
 
 
 def payload_hash(data: BaseModel, parent: UUID | None = None) -> str:
-    return hashlib.sha256(f"{parent}:{data.model_dump_json()}".encode()).hexdigest()
+    exclude = set()
+    if isinstance(data, EvidenceInput):
+        # Old rows were hashed before these optional keys existed.
+        exclude = {
+            name
+            for name in ("recording_origin", "duration_ms", "activation_reason")
+            if getattr(data, name) is None
+        }
+    return hashlib.sha256(f"{parent}:{data.model_dump_json(exclude=exclude)}".encode()).hexdigest()
 
 
 def insert_once[T: (Incident, Evidence, Alert)](

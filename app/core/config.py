@@ -1,5 +1,6 @@
 from typing import Literal
 from urllib.parse import urlsplit
+from uuid import UUID
 
 from pydantic import AliasChoices, Field, HttpUrl, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -29,6 +30,22 @@ class Settings(BaseSettings):
     jwt_issuer: HttpUrl | None = None
     jwt_audience: str | None = None
     cors_origins: list[str] = Field(default_factory=list)
+    admin_user_ids: frozenset[UUID] = Field(default_factory=frozenset)
+    community_coverage_name: str = Field(default="Bibvewadi pilot", min_length=1, max_length=120)
+    # A pilot grid envelope, not an official boundary.
+    community_bounds: tuple[float, float, float, float] = (18.45, 73.84, 18.49, 73.89)
+
+    @field_validator("community_bounds")
+    @classmethod
+    def validate_community_bounds(cls, value):
+        south, west, north, east = value
+        if not (-90 <= south < north <= 90 and -180 <= west < east <= 180):
+            raise ValueError("Expected south, west, north, east bounds")
+        if (north - south) > 1 or (east - west) > 1:
+            raise ValueError("Community coverage must be at most one degree wide and tall")
+        if any(abs(coordinate * 100 - round(coordinate * 100)) > 1e-8 for coordinate in value):
+            raise ValueError("Community bounds must align to the 0.01-degree grid")
+        return value
 
     @field_validator(
         "database_url",

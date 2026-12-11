@@ -57,6 +57,11 @@ class Evidence(Base):
         ),
         Index("ix_evidence_parent", "owner_id", "incident_id", "id"),
         CheckConstraint("size_bytes BETWEEN 1 AND 104857600", name="evidence_size"),
+        CheckConstraint(
+            "(recording_origin IS NULL OR recording_origin IN ('manual','automatic'))"
+            " AND (duration_ms IS NULL OR duration_ms BETWEEN 1 AND 86400000)",
+            name="evidence_recording",
+        ),
     )
 
     owner_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
@@ -66,6 +71,9 @@ class Evidence(Base):
     size_bytes: Mapped[int]
     sha256: Mapped[str] = mapped_column(String(64))
     captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recording_origin: Mapped[str | None] = mapped_column(String(9))
+    duration_ms: Mapped[int | None]
+    activation_reason: Mapped[str | None] = mapped_column(String(160))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     payload_hash: Mapped[str] = mapped_column(String(64))
 

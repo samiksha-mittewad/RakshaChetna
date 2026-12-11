@@ -17,6 +17,7 @@ MAX_RESPONSE_BYTES = 128 * 1024
 class SupabaseAuth:
     def __init__(self, url, issuer, audience, client: httpx.Client, publishable_key=None):
         self._url = url.rstrip("/") + "/auth/v1"
+        self._origin = url.rstrip("/")
         self._issuer = issuer
         self._audience = audience
         self._client = client
@@ -26,6 +27,38 @@ class SupabaseAuth:
         self._next_refresh = 0.0
         self._refresh_failed = False
         self._lock = Lock()
+
+    def get_account(self, token: str, user_id: UUID) -> dict:
+        if not self._publishable_key:
+            raise AuthUnavailable
+        headers = {"Authorization": f"Bearer {token}", "apikey": self._publishable_key}
+        account = self._get("/user", headers, reject_token=True)
+        if account.get("id") != str(user_id) or account.get("is_anonymous"):
+            raise InvalidToken("subject_mismatch")
+        return account
+
+    def get_legacy_profile(self, token: str, user_id: UUID) -> dict:
+        if not self._publishable_key:
+            raise AuthUnavailable
+        headers = {"Authorization": f"Bearer {token}", "apikey": self._publishable_key}
+        fields = {}
+        for table, column in (
+            ("profiles", "full_name"),
+            ("safety_preferences", "share_location_on_sos"),
+        ):
+            try:
+                response = self._client.get(
+                    self._origin + f"/rest/v1/{table}",
+                    headers=headers,
+                    params={"select": column, "user_id": f"eq.{user_id}", "limit": 1},
+                )
+                rows = response.json()
+                if response.status_code == 200 and isinstance(rows, list):
+                    if rows and isinstance(rows[0], dict):
+                        fields[column] = rows[0].get(column)
+            except httpx.HTTPError, ValueError:
+                continue
+        return fields
 
     def _get(self, path: str, headers=None, *, reject_token=False) -> dict:
         try:

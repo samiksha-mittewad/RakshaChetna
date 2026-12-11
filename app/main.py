@@ -9,9 +9,13 @@ from fastapi.responses import JSONResponse
 
 from app.api.incident_dependencies import UserRateLimit
 from app.api.privacy import IncidentPrivacyMiddleware
+from app.api.v1.assistance import router as assistance_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.community import router as community_router
 from app.api.v1.health import router as health_router
 from app.api.v1.incidents import router as incident_router
+from app.api.v1.profiles import router as profile_router
+from app.api.v1.roles import router as roles_router
 from app.core.config import Settings
 from app.database import create_database_engine
 from app.services.supabase_auth import SupabaseAuth
@@ -59,6 +63,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(title="RakshaChetna Backend", version="1.0.0", lifespan=lifespan)
     application.state.incident_rate_limit = UserRateLimit()
+    application.state.admin_user_ids = settings.admin_user_ids
+    application.state.community_bounds = settings.community_bounds
+    application.state.community_coverage_name = settings.community_coverage_name
     application.add_middleware(IncidentPrivacyMiddleware)
 
     @application.exception_handler(RequestValidationError)
@@ -80,6 +87,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router, prefix="/api/v1")
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(incident_router, prefix="/api/v1")
+    application.include_router(profile_router, prefix="/api/v1")
+    application.include_router(roles_router, prefix="/api/v1")
+    application.include_router(assistance_router, prefix="/api/v1")
+    application.include_router(community_router, prefix="/api/v1")
     return application
 
 

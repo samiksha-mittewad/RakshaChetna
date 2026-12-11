@@ -29,7 +29,7 @@ Use a Render Free Docker web service for the academic demonstration, connected t
 | `RAKSHA_JWT_AUDIENCE` | `authenticated` |
 | `RAKSHA_CORS_ORIGINS` | `[]` for native Android. Supply explicit HTTPS browser origins only if needed. |
 
-Keep `RAKSHA_DATABASE_URL`, `DATABASE_URL`, and `RAKSHA_MIGRATION_DATABASE_URL` out of the web service. The verified ES256 path does not require a publishable key. Keep one worker for the bounded per-process limiter. Use the host's HTTPS URL in release builds and treat server cold-start failures as retryable queue delays.
+Keep `RAKSHA_DATABASE_URL`, `DATABASE_URL`, and `RAKSHA_MIGRATION_DATABASE_URL` out of the web service. ES256 identity verification uses JWKS. The collective workflow release also requires the publishable key for authoritative account and legacy-profile reads. Keep one worker for the bounded per-process limiter. Use the host's HTTPS URL in release builds and treat server cold-start failures as retryable queue delays.
 
 To build locally, run `docker build -t rakshachetna-backend:local .`. Run the image locally with only runtime settings, the CA mounted read-only, and port 8000 bound to loopback. Disable request body and token logging in every client. No external deployment is performed by this repository.
 
@@ -51,3 +51,93 @@ $BackendOrigin = 'https://rakshachetna-backend.onrender.com'
 ```
 
 Expect HTTP 200 from both health routes, HTTP 401 for missing and invalid credentials, and HTTP 200 for the authorized identity, incident history, report and heat-map reads. After those pass, switch to Android Studio, update the release API base, rebuild and sign the APK, then switch to the phone to verify release sync without USB.
+
+## Collective workflow rollout (0003)
+
+On 2026-12-11, a read-only hosted check found `0002_incident_storage` with none of the seven new workflow tables or three evidence columns. The restricted runtime login passed the TLS and privilege check and lacked permanent CREATE and access to the Alembic version table.
+
+The reviewed SQL adds seven tables and 17 RLS policies in `raksha_backend`, three nullable evidence fields and a check constraint that accepts existing rows. It updates the Alembic version row. Runtime grants and PUBLIC EXECUTE revokes target newly created objects. Existing incident and evidence rows, Android-facing tables, Auth, and existing PUBLIC grants are preserved. The evidence alteration and incident foreign key can take locks. Use a low-traffic window and stop if any command fails.
+
+RLS uses the verified UUID and server-derived admin flag in transaction-local PostgreSQL settings. Keep the runtime credential server-only because a direct holder can set those settings. Runtime audit access is insert-only. The aggregate function uses a fixed search path and is executable by the runtime and its owner. Keep `raksha_backend` out of PostgREST's exposed schemas.
+
+### Ordered rollout
+
+1. Confirm the recovery point is recent enough and review the revision and generated SQL below.
+2. Switch to a browser. In the existing Render service set **Auto-Deploy** to **Off** before pushing. In the existing Supabase project, open **Authentication > Users**, locate your existing account by the email or phone you know, and copy its **User UID** directly into the private Render configuration when ready. Use JSON such as `["<existing-user-uuid>"]`. Keep the UUID out of chat and Git. A second administrator is needed to review an administrator's own submission. Review the Auth dependencies below without changing existing Auth settings for this rollout.
+3. Return to PowerShell. Confirm the branch and pending files, then stage only the reviewed checkpoint. Inspect the staged patch before committing and pushing manually.
+
+```powershell
+git branch --show-current
+git status --short
+git add -- .env.example ANDROID_INTEGRATION.md DEPLOYMENT.md DEVELOPMENT_CHECKLIST.md README.md app/api/incident_dependencies.py app/api/privacy.py app/api/v1/assistance.py app/api/v1/community.py app/api/v1/profiles.py app/api/v1/roles.py app/core/config.py app/main.py app/models/community.py app/models/incident.py app/schemas/community.py app/schemas/incident.py app/services/incidents.py app/services/supabase_auth.py migrations/env.py migrations/versions/0003_community_workflows.py scripts/verify_live_auth.py tests/test_community_workflows.py tests/test_health.py tests/test_incident_api.py
+git diff --cached --name-status
+git diff --cached --check
+git diff --cached
+git commit -m "Prepare collective backend workflows and hosted rollout"
+git push origin backend
+```
+
+4. Run the read-only revision check again. After explicit approval, apply only `0003_community_workflows` and verify the revision and schema using the commands below.
+5. Switch to the browser and open the existing Render service. Keep **Docker**, **Free**, the restricted runtime URL and CA secret, health-check path `/api/v1/health`, and Auto-Deploy off. Leave Docker Command and Pre-Deploy Command blank. Add the two new Render variables below. Deploy the reviewed commit only after migration verification and authorization.
+6. Return to a private PowerShell terminal and run the read-only hosted smoke commands below. After they pass, switch to Android Studio and then to the phone to verify the new screens using [the Android integration guide](ANDROID_INTEGRATION.md).
+
+### Migration commands
+
+Generate offline SQL with a placeholder URL. This uses Alembic offline mode without a database connection.
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$previous = $env:RAKSHA_MIGRATION_DATABASE_URL
+try {
+    $env:RAKSHA_MIGRATION_DATABASE_URL = 'postgresql+psycopg://raksha_migrator@localhost/postgres'
+    & $python -m alembic upgrade 0002_incident_storage:0003_community_workflows --sql |
+        Set-Content -Encoding utf8 .venv/0002-to-0003.review.sql
+    if ($LASTEXITCODE -ne 0) { throw 'Offline SQL generation failed' }
+} finally {
+    $env:RAKSHA_MIGRATION_DATABASE_URL = $previous
+}
+```
+
+Use the existing private migrator dotenv file and existing trusted CA path. Alembic checks the restricted schema owner and the connection factory enforces certificate and hostname verification. Stop if the first command does not return `0002_incident_storage`.
+
+```powershell
+$migrationFile = Join-Path $env:LOCALAPPDATA 'RakshaChetna/backend-connections/migration.env'
+$python = '.\.venv\Scripts\python.exe'
+& $python -m dotenv -f $migrationFile run -- $python -m alembic current
+# Only after explicit approval and the backup/preflight review:
+& $python -m dotenv -f $migrationFile run -- $python -m alembic upgrade 0003_community_workflows
+if ($LASTEXITCODE -ne 0) { throw 'Migration failed' }
+& $python -m dotenv -f $migrationFile run -- $python -m alembic current
+if ($LASTEXITCODE -ne 0) { throw 'Revision verification failed' }
+& $python -m dotenv -f $migrationFile run -- $python -m alembic check
+if ($LASTEXITCODE -ne 0) { throw 'Migration drift check failed' }
+```
+
+Confirm `0003_community_workflows (head)` and no new Alembic operations before deploying. A code deployment issue can be handled by redeploying the prior Render image with approval. A database downgrade discards the new workflow records and evidence fields and requires separate approval and a verified recovery point.
+
+Additional Render settings for this batch:
+
+| Key | Value |
+| --- | --- |
+| `RAKSHA_SUPABASE_PUBLISHABLE_KEY` | Copy the existing project's `sb_publishable_` key from **Project Settings > API Keys** into the existing Render service. Authoritative account and legacy-profile reads need it. Keep Supabase secret keys and service-role keys out of Render. |
+| `RAKSHA_ADMIN_USER_IDS` | JSON array of explicitly trusted existing Supabase user UUIDs. Default `[]` disables admin operations. Bootstrap out of band by confirming the intended account in Auth Users, then entering its UUID privately in Render. Admin approval and public-data import still require a second admin for self-submitted items. |
+| `RAKSHA_COMMUNITY_COVERAGE_NAME` | Optional label, default `Bibvewadi pilot`. |
+| `RAKSHA_COMMUNITY_BOUNDS` | Optional JSON `[south,west,north,east]`, default `[18.45,73.84,18.49,73.89]`. Align to 0.01 degrees. The default is a provisional pilot envelope. |
+
+In the existing Supabase Dashboard, review **Authentication > Providers**. Keep current accounts and provider settings. For new email confirmation, enable the Email provider and confirm-email flow after rollout review. In **Authentication > URL Configuration**, allowlist the exact Android callback for verification and recovery. Review the **Email Templates** for sign-up and recovery links. Configure custom SMTP in **Authentication > SMTP Settings** if mail must go to users outside the project team. For phone change and OTP, enable the Phone provider and its verification flow, configure an available supported SMS provider or Send SMS hook, and review OTP and Auth rate limits. Real SMS requires provider credentials and may incur fees. No provider was purchased or configured here. Run real authorized email and phone delivery tests before publishing those capabilities. [SMTP restrictions](https://supabase.com/docs/guides/auth/auth-smtp) ? [Phone provider setup](https://supabase.com/docs/guides/auth/phone-login) ? [Password and redirect flows](https://supabase.com/docs/guides/auth/passwords)
+
+No push service is configured. The help network uses an authenticated inbox. Precise location access expires with the request. Requesters can revoke it immediately. Set an operational retention policy for expired coordinates before broad use. Render Free sleep and device polling mean the inbox cannot provide guaranteed emergency notification.
+
+The email and recovery redirect must come from the Android Studio app configuration. Allowlist its exact value only after verification and approval while preserving the current Site URL and redirects. Password recovery must consume a recovery session before setting a new password. SMS provider access, push delivery and the real Bibvewadi dataset are separate follow-ups. Empty map cells or `insufficient_data` are valid without qualifying observations.
+
+### Hosted smoke verification
+
+Use an existing non-admin account with no approved responder role for the first command and the allowlisted administrator with no approved responder role for the second. An existing authorized non-admin responder can optionally run the same command with `--collective-read responder`. Only the hidden prompts take account inputs.
+
+```powershell
+$BackendOrigin = 'https://rakshachetna-backend.onrender.com'
+.\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read --collective-read user
+.\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read --collective-read admin
+```
+
+The helper reads health, identity, verification, profiles, roles, responder applications, assistance requests and inbox, admin queues, both community map views, and the original incident list, report and heat map. It prints status and match results only. Expect HTTP 200 for authorized reads, HTTP 401 for anonymous protected reads, and HTTP 403 at admin queues for a non-admin or at the inbox for an account without an approved responder role. Test live creation, review and assignment only with separately authorized test writes.

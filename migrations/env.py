@@ -3,7 +3,7 @@ from sqlalchemy import text
 
 from app.core.config import Settings
 from app.database import BACKEND_SCHEMA, MIGRATION_ROLE, create_postgres_engine, require_login
-from app.models import incident
+from app.models import community, incident
 
 
 def include_name(name, type_, parent_names):
@@ -28,6 +28,7 @@ def run_migrations() -> None:
 
     require_login(url, MIGRATION_ROLE)
     metadata = incident.Incident.metadata
+    assert community.Profile.metadata is metadata
     if any(table.schema != BACKEND_SCHEMA for table in metadata.tables.values()):
         raise RuntimeError("Alembic metadata contains a table outside raksha_backend")
     options = {

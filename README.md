@@ -180,3 +180,11 @@ The automated suite uses in-process HTTP requests, mocked authentication and dat
 ## On-device safety boundary
 
 Android owns sensor processing, AI inference, speech recognition, multimodal risk fusion, and local emergency behavior. These must work with network access disabled. Future backend work may support incident synchronization, network-delivered alerts, evidence management, and geographical risk heat maps. Any incident sync should queue locally and resume when connectivity and authentication return.
+
+## Collective backend development
+
+The development branch adds authenticated profile extensions, Supabase-authoritative verification status, multiple administrator-approved responder roles, a locality-matched assistance inbox, moderated community reports and a separate coarse observed-risk map. Evidence sync also accepts optional recording origin, duration and activation reason while preserving legacy request hashes. The existing trusted-contact flow and private incident map remain in place. [Android API contracts](ANDROID_INTEGRATION.md)
+
+The pilot map uses a configurable Bibvewadi grid. The official NCRB Crime in India methodology describes reporting and validation across police stations and districts. That publication does not establish a licensed, neighbourhood-level geocoded incident feed for Bibvewadi. No public records were imported. The map returns insufficient data until enough eligible moderated observations exist. Basemap geometry, news and geographic context do not count as incident evidence. [NCRB methodology](https://www.ncrb.mha.gov.in/uploads/files/7CIIMethodology2024.pdf)
+
+Revision `0003_community_workflows` is prepared for approved deployment. Profile verification needs the project's publishable key on the backend. Auth delivery configuration, admin account selection, hosted migration approval, and Android integration remain separate rollout actions. Assistance uses an authenticated inbox. See the deployment guide for rollout, provider requirements, and limitations. [Deployment guide](DEPLOYMENT.md)

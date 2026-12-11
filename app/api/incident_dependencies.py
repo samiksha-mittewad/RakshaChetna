@@ -53,8 +53,14 @@ def owner_session(request: Request, user: CurrentUser) -> Iterator[Session]:
         with create_session_factory(engine).begin() as session:
             session.execute(text("SET LOCAL statement_timeout = '5s'"))
             session.execute(
-                text("SELECT pg_catalog.set_config('raksha.user_id', :owner, true)"),
-                {"owner": str(user.user_id)},
+                text(
+                    "SELECT pg_catalog.set_config('raksha.user_id', :owner, true),"
+                    " pg_catalog.set_config('raksha.is_admin', :admin, true)"
+                ),
+                {
+                    "owner": str(user.user_id),
+                    "admin": "on" if user.user_id in request.app.state.admin_user_ids else "off",
+                },
             )
             yield session
     except SQLAlchemyError:

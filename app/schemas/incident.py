@@ -71,6 +71,9 @@ class EvidenceInput(StrictInput):
     size_bytes: int = Field(ge=1, le=104857600, strict=True)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     captured_at: DeviceTime
+    recording_origin: Literal["manual", "automatic"] | None = None
+    duration_ms: int | None = Field(default=None, ge=1, le=86400000, strict=True)
+    activation_reason: str | None = Field(default=None, min_length=1, max_length=160)
 
 
 class EvidenceView(BaseModel):
@@ -82,6 +85,9 @@ class EvidenceView(BaseModel):
     size_bytes: int
     sha256: str
     captured_at: datetime
+    recording_origin: Literal["manual", "automatic"] | None = None
+    duration_ms: int | None = None
+    activation_reason: str | None = None
 
 
 class AlertInput(StrictInput):

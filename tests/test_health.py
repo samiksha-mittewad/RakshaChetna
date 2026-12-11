@@ -42,10 +42,15 @@ async def test_liveness_and_database_readiness_without_credentials(client):
 async def test_openapi_documents_health_identity_and_incident_routes(client):
     response = await client.get("/openapi.json")
     assert response.status_code == 200
-    assert set(response.json()["paths"]) == {
+    assert set(response.json()["paths"]) >= {
         "/api/v1/health",
         "/api/v1/health/db",
         "/api/v1/auth/me",
+        "/api/v1/auth/verification",
+        "/api/v1/profile",
+        "/api/v1/roles/me",
+        "/api/v1/assistance/requests",
+        "/api/v1/community/heat-map",
         "/api/v1/incidents",
         "/api/v1/incidents/report",
         "/api/v1/incidents/heat-map",

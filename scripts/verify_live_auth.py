@@ -45,8 +45,11 @@ def main() -> bool:
     parser.add_argument("--checks-only", action="store_true")
     parser.add_argument("--existing-token", action="store_true")
     parser.add_argument("--incident-read", action="store_true")
+    parser.add_argument("--collective-read", choices=("user", "admin", "responder"))
     parser.add_argument("--backend-url")
     args = parser.parse_args()
+    if args.collective_read and (args.checks_only or not args.backend_url):
+        parser.error("--collective-read requires --backend-url and an authenticated account")
     logger = logging.getLogger("rakshachetna.auth")
     logger.addHandler(logging.StreamHandler())
     logger.setLevel(logging.DEBUG)
@@ -107,6 +110,7 @@ def main() -> bool:
             token,
             expected_user,
             incident_read=args.incident_read,
+            collective_read=args.collective_read,
             backend_url=args.backend_url,
         )
         and passed
@@ -128,6 +132,7 @@ def verify_identity(
     expected_user: UUID,
     *,
     incident_read: bool = False,
+    collective_read: str | None = None,
     backend_url: str | None = None,
 ) -> bool:
     algorithm = jwt.get_unverified_header(token).get("alg")
@@ -154,7 +159,39 @@ def verify_identity(
                 print(f"Incident read {suffix}: HTTP {response.status_code}")
                 if response.status_code != 200:
                     return False
+        if collective_read:
+            return verify_collective_reads(api, headers, collective_read)
     return True
+
+
+def verify_collective_reads(api, headers: dict[str, str], account_type: str) -> bool:
+    checks = {
+        "/auth/verification": 200,
+        "/profile": 200,
+        "/roles/me": 200,
+        "/roles/applications": 200,
+        "/assistance/requests?limit=1": 200,
+        "/assistance/inbox?limit=1": 200 if account_type == "responder" else 403,
+        "/community/reports?limit=1": 200,
+        "/community/heat-map": 200,
+        "/community/area-risk?latitude=18.47&longitude=73.87": 200,
+        "/admin/role-applications?limit=1": 200 if account_type == "admin" else 403,
+        "/admin/community/reports?limit=1": 200 if account_type == "admin" else 403,
+    }
+    passed = True
+    for path, expected in checks.items():
+        status = api.get(f"/api/v1{path}").status_code
+        print(f"Anonymous {path}: HTTP {status} (expected 401)")
+        passed &= status == 401
+        response = api.get(f"/api/v1{path}", headers=headers)
+        print(f"Authenticated {path}: HTTP {response.status_code} (expected {expected})")
+        passed &= response.status_code == expected
+        if path == "/roles/me" and response.status_code == 200:
+            roles = response.json()["roles"]
+            matches = "USER" in roles and ("ADMIN" in roles) == (account_type == "admin")
+            print(f"Expected USER and administrator membership: {matches}")
+            passed &= matches
+    return passed
 
 
 if __name__ == "__main__":
