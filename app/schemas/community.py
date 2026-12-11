@@ -105,6 +105,7 @@ class AssistanceView(BaseModel):
     responder_name: str | None = None
     responder_role: ResponderRole | None = None
     delivery_status: Literal["inbox_only"] = "inbox_only"
+    push_status: Literal["provider_accepted", "no_provider_acceptance"] | None = None
 
 
 class AssistanceAction(StrictInput):

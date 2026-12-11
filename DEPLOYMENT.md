@@ -161,3 +161,26 @@ $BackendOrigin = 'https://rakshachetna-backend.onrender.com'
 .\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read --collective-read user --phase1-read
 .\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read --collective-read admin --phase1-read
 ```
+
+### Firebase assistance push rollout
+
+Review a fresh recovery point and obtain explicit live approval. In PowerShell at the repository root, run with the current dedicated migrator and trusted CA.
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$migrationFile = Join-Path $env:LOCALAPPDATA 'RakshaChetna/backend-connections/migration.env'
+& $python -m dotenv -f $migrationFile run -- $python -m alembic current
+# Proceed only after approval and confirmation of 0004_community_reports.
+& $python -m dotenv -f $migrationFile run -- $python -m alembic upgrade 0005_assistance_push
+if ($LASTEXITCODE) { throw 'Upgrade failed' }
+& $python -m dotenv -f $migrationFile run -- $python -m alembic current
+if ($LASTEXITCODE) { throw 'Revision verification failed' }
+& $python -m dotenv -f $migrationFile run -- $python -m alembic check
+if ($LASTEXITCODE) { throw 'Schema drift check failed' }
+```
+
+Confirm 0005_assistance_push and no schema drift before manually deploying the reviewed backend commit. In the existing Render service Environment page, set FIREBASE_SERVICE_ACCOUNT_JSON to the full contents of the private Firebase Admin service-account file for the Android Firebase project. Enter it directly in Render. Keep the file and its contents out of Git, logs, chat and client builds. The project must have the FCM API enabled and the account must be authorized to send messages. Leave the variable unset for inbox-only operation. No other new settings are required.
+
+The outbox is transactional. The worker claims and rechecks current eligibility and expiry, attempts each installation at most three times, and retires expired 24-hour bindings. Provider timeouts can be ambiguous, so Android verifies the active binding UUID and deduplicates by request UUID. Render Free sleep pauses dispatch. Push is best effort and the inbox remains available. A live downgrade drops push bindings and delivery history and requires separate approval.
+
+After deployment, verify health and existing authenticated reads. Use authorized test accounts and a physical Android device for permission, token refresh, account change, sign-out, delivery, tap navigation and inbox deduplication acceptance. Keep test messages generic and verify that provider acceptance alone is not reported as device delivery.

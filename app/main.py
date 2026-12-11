@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
 from logging import getLogger
 
+import anyio
+import firebase_admin
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,12 +14,14 @@ from app.api.privacy import IncidentPrivacyMiddleware
 from app.api.v1.assistance import router as assistance_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.community import router as community_router
+from app.api.v1.devices import router as device_router
 from app.api.v1.health import router as health_router
 from app.api.v1.incidents import router as incident_router
 from app.api.v1.profiles import router as profile_router
 from app.api.v1.roles import router as roles_router
 from app.core.config import Settings
 from app.database import create_database_engine
+from app.services.push import initialize, run_worker
 from app.services.supabase_auth import SupabaseAuth
 
 
@@ -54,7 +58,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         key.get_secret_value() if key else None,
                     )
                 logger.info("RakshaChetna API starting")
-                yield
+                firebase = initialize(settings.firebase_service_account_json) if engine else None
+                if firebase is None:
+                    yield
+                else:
+                    try:
+                        async with anyio.create_task_group() as tasks:
+                            tasks.start_soon(run_worker, engine, firebase)
+                            try:
+                                yield
+                            finally:
+                                tasks.cancel_scope.cancel()
+                    finally:
+                        firebase_admin.delete_app(firebase)
         finally:
             application.state.auth_provider = None
             if engine is not None:
@@ -76,7 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.add_middleware(
             CORSMiddleware,
             allow_origins=settings.cors_origins,
-            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
             allow_headers=["Authorization", "Content-Type"],
         )
 
@@ -90,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(profile_router, prefix="/api/v1")
     application.include_router(roles_router, prefix="/api/v1")
     application.include_router(assistance_router, prefix="/api/v1")
+    application.include_router(device_router, prefix="/api/v1")
     application.include_router(community_router, prefix="/api/v1")
     return application
 

@@ -366,3 +366,66 @@ async def test_private_incident_contribution_requires_consent_and_owner(collecti
         "PATCH", f"/admin/community/reports/{rid}", "admin", {"state": "rejected"}
     )
     assert rejected.json()["state"] == "rejected"
+
+
+@pytest.mark.anyio
+async def test_push_registration_outbox_and_provider_state(collective):
+    from sqlalchemy import text
+
+    from app.database import create_session_factory
+
+    call, people, engine = collective
+    installation = str(uuid4())
+    path = f"/devices/{installation}/push-token"
+    token = f"device-{uuid4()}"
+    registration = {"token": token, "platform": "android", "binding_id": str(uuid4())}
+    assert (await call("PUT", path, "first", registration)).status_code == 403
+    await approve(call, people, "first")
+    await approve(call, people, "second")
+    assert (await call("PUT", path, "first", registration)).status_code == 204
+    assert (await call("PUT", path, "outsider", registration)).status_code == 403
+    assert (await call("DELETE", path, "outsider")).status_code == 204
+    request_id = str(uuid4())
+    body = {"id": request_id, "locality": "Bibvewadi"}
+    assert (await call("POST", "/assistance/requests", body=body)).status_code == 201
+    assert (await call("POST", "/assistance/requests", body=body)).status_code == 200
+    assert (await call("PUT", path, "first", registration)).status_code == 204
+    factory = create_session_factory(engine)
+    with factory.begin() as db:
+        job = db.execute(text("SELECT * FROM raksha_backend.push_claim()")).mappings().one()
+        assert str(job["request_id"]) == request_id
+        assert job["token"] == token
+        assert str(job["binding_id"]) == registration["binding_id"]
+        assert db.execute(text("SELECT * FROM raksha_backend.push_claim()")).first() is None
+        db.execute(
+            text(
+                "SELECT raksha_backend.push_finish(:request_id, :installation_id, "
+                ":generation, :attempts, 'accepted')"
+            ),
+            {key: job[key] for key in ("request_id", "installation_id", "generation", "attempts")},
+        )
+    detail = await call("GET", f"/assistance/requests/{request_id}")
+    assert detail.json()["push_status"] == "provider_accepted"
+    assert detail.json()["delivery_status"] == "inbox_only"
+    assert (await call("GET", f"/assistance/requests/{request_id}", "first")).json()[
+        "push_status"
+    ] is None
+    assert (
+        await call("PUT", path, "second", registration | {"binding_id": str(uuid4())})
+    ).status_code == 204
+    assert (await call("DELETE", path, "first")).status_code == 204
+    body["id"] = str(uuid4())
+    assert (await call("POST", "/assistance/requests", body=body)).status_code == 201
+    with factory.begin() as db:
+        job = db.execute(text("SELECT * FROM raksha_backend.push_claim()")).mappings().one()
+        db.execute(
+            text(
+                "SELECT raksha_backend.push_finish(:request_id, :installation_id, "
+                ":generation, :attempts, 'invalid')"
+            ),
+            {key: job[key] for key in ("request_id", "installation_id", "generation", "attempts")},
+        )
+    body["id"] = str(uuid4())
+    assert (await call("POST", "/assistance/requests", body=body)).status_code == 201
+    with factory.begin() as db:
+        assert db.execute(text("SELECT * FROM raksha_backend.push_claim()")).first() is None

@@ -26,3 +26,6 @@ build/
 dist/
 *.egg-info/
 *.log
+
+# Firebase Admin service-account downloads
+*firebase-adminsdk*.json

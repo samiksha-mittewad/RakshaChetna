@@ -17,6 +17,9 @@ class Settings(BaseSettings):
         validate_by_name=True,
     )
 
+    firebase_service_account_json: SecretStr | None = Field(
+        default=None, validation_alias="FIREBASE_SERVICE_ACCOUNT_JSON"
+    )
     environment: Literal["local", "test", "staging", "production"] = "local"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     database_url: SecretStr | None = Field(

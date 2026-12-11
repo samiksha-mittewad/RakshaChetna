@@ -131,3 +131,11 @@ This is a development checkpoint. Release approval and the remaining open checks
 - [ ] Review recovery point and obtain explicit approval before applying revision 0004 and deploying this checkpoint.
 - [x] Rehearse 0003 to 0004, downgrade, re-upgrade, and schema drift on disposable PostgreSQL 17 with verified TLS. All 63 tests passed, including the database-backed suite.
 - [x] Reconfirm hosted 0003, report runtime grants and RLS, and absence of 0004 column and index collisions. Verify a fresh private recovery archive by offline decode, coverage inspection and three manifest hashes. Review the offline migration SQL.
+
+### Firebase assistance push
+
+- [x] Add Supabase-authenticated installation registration and invalidation, a transactional PostgreSQL outbox, privacy-safe FCM dispatch, and provider-acceptance status.
+- [x] Rehearse 0005 upgrade, downgrade, re-upgrade and schema drift on isolated PostgreSQL 17 with verified TLS. All 66 tests passed, including the database-backed registration and delivery-state checks.
+- [ ] Obtain live migration approval, configure the private Render Firebase credential, and verify end-to-end delivery on a physical Android device.
+
+- [x] Align the device API and FCM payload with Android, enforce approved responder registration and 24-hour leases, and rerun the full 66-test suite on disposable PostgreSQL.

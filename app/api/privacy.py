@@ -21,7 +21,7 @@ class IncidentPrivacyMiddleware:
                 message = {**message, "headers": [*headers, (b"cache-control", b"no-store")]}
             await send(message)
 
-        if scope["method"] in ("POST", "PATCH"):
+        if scope["method"] in ("POST", "PUT", "PATCH"):
             body = bytearray()
             while True:
                 chunk = await receive()

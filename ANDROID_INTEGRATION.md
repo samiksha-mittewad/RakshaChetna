@@ -139,7 +139,7 @@ Request fields are `id,incident_id,locality,status,created_at,expires_at,respond
 
 Assistance status values are `open`, `accepted`, `cancelled`, `completed`, and `expired`. The inbox returns HTTP 403 for users with no approved responder role. An approved responder who is unavailable or has no matching requests can receive an empty array.
 
-`delivery_status:"inbox_only"` means the server saved an inbox request. An accepted status is an acknowledgement from the assigned responder. Neither indicates that an external notification, police service, or emergency dispatcher received anything. Keep calling, local SOS, and local evidence independent. Future push integration should notify opted-in, still-eligible devices after database commit, send only the opaque request UUID in the payload, and track provider acceptance separately from delivery and human acknowledgement. No FCM credentials or worker are configured.
+`delivery_status:"inbox_only"` means the server saved an inbox request. An accepted status is an acknowledgement from the assigned responder. Neither indicates that an external notification, police service, or emergency dispatcher received anything. Keep calling, local SOS, and local evidence independent. The optional Firebase integration is described below.
 
 ### Community observed-risk map
 
@@ -180,3 +180,18 @@ The infrastructure endpoint can return `pedestrian` features as representative p
 For direct reports, omit `private_incident_id` and `incident_share_consent`. A fresh submission returns 201 and starts pending. Replaying the same report UUID and unchanged content returns 200. Conflicting reuse or a second submission for the same incident returns 409. The caller must have a verified contact and must not have opted out of community contributions. An invalid consent combination returns 422. A missing or inaccessible incident returns 404. The report response never exposes the incident reference or deduplication key. Approve or reject from the existing admin moderation endpoint.
 
 Infrastructure uses `street_light`, `police`, `hospital`, `road`, and `pedestrian` feature kinds. A source category with no entries is valid. The `bounds` array is south, west, north, east. `source_endpoints`, when returned, identifies the services used to build the snapshot.
+
+### Firebase assistance push
+
+Use the same Supabase bearer authorization as for assistance. Generate and persist an installation UUID for this app installation.
+
+| Endpoint | Request | Result |
+| --- | --- | --- |
+| PUT /devices/{installation_id}/push-token | JSON body `{"token":"<FCM token>","binding_id":"<UUID>","platform":"android"}` | 204 with a renewed 24-hour lease. 403 without an approved responder role. 409 on a binding UUID collision or installation quota. |
+| DELETE /devices/{installation_id}/push-token | No body | 204. Deletes the caller's binding if present. |
+
+Register after notification opt-in and responder approval. Renew within 24 hours and update on token refresh. Generate a fresh binding UUID for each new account binding and keep the same UUID on renewal and retry. Registration atomically replaces the previous binding for the installation or token. On sign-out, unregister before clearing the session when online. DELETE remains allowed after responder approval is revoked and only removes the caller's binding. Suppress notifications locally immediately on sign-out, including offline. Keep tokens out of logs.
+
+FCM sends exactly three data-only string fields, `type=assistance_request`, `request_id=<UUID>`, and `binding_id=<UUID>`. Drop messages that do not match the current locally active binding. TTL is capped at 60 seconds and the remaining request or lease lifetime. Share request UUID deduplication with inbox refresh and use generic notification text. On tap, fetch the assistance request using the active bearer token before showing details. Use the inbox when notification permission or Firebase delivery is unavailable.
+
+Owner detail GET /assistance/requests/{request_id} adds push_status. provider_accepted means Firebase accepted at least one send. no_provider_acceptance means none has been recorded and may include pending or disabled delivery. A null value means push status was not provided for that view. delivery_status remains inbox_only for compatibility. There is no confirmed device delivery or emergency dispatch acknowledgement.

@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from app.api.dependencies import CurrentUser
@@ -183,7 +183,13 @@ def list_requests(user: CurrentUser, db: OwnerSession, limit: Limit = 25, offset
 
 @router.get("/requests/{request_id}", response_model=AssistanceView)
 def get_request(request_id: UUID, user: CurrentUser, db: OwnerSession):
-    return view(request_by_id(db, request_id), user.user_id)
+    row = request_by_id(db, request_id)
+    result = view(row, user.user_id)
+    if row.owner_id == user.user_id:
+        result.push_status = db.scalar(
+            text("SELECT raksha_backend.push_status(:request_id)"), {"request_id": request_id}
+        )
+    return result
 
 
 @router.post("/requests/{request_id}/actions", response_model=AssistanceView)
