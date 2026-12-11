@@ -4,19 +4,61 @@ RakshaChetna is a research prototype for context-aware safety monitoring. The lo
 
 ## Run locally
 
-Use the `ai-ml` worktree and its existing Python 3.12 environment. Place the trusted V2 Colab export under `ai_ml/optimization_v2/`, preserving the exported paths. The repository includes deployment code, the export manifest, schemas, demo inputs and aggregate metrics. Trained binaries, original datasets and row-level evaluation artifacts stay local. The deployed forest is `models/rakshachetna_risk_model_v2.joblib` relative to the export directory.
+Use the `ai-ml` worktree and Python 3.12. The repository tracks deployment code, the export manifest, schemas, demo inputs and aggregate metrics. The trained binaries are distributed separately. See the [exact list of ignored V2 model files](ignored-v2-models.md).
 
-From `C:\RakshaChetna-ML` in PowerShell:
+### Install the inference artifacts
+
+Obtain the trusted `rakshachetna-inference-v2.zip` (26,778,778 bytes) and save it in Downloads. The archive contains six trained models, two label encoders, one calibrator, six metadata files, three schemas and the demo scenarios. It includes one copy of the forest, under `models/`, and a `SHA256SUMS.txt` manifest for the 19 files. The companion `rakshachetna-inference-v2.zip.sha256` lists the archive digest. For the full historical export, keep the original Colab directory structure under `ai_ml/optimization_v2/`.
+
+From the root of a fresh `ai-ml` checkout, run in PowerShell. The copy step preserves existing files that match the release.
+
+```powershell
+$zip = Join-Path $env:USERPROFILE 'Downloads/rakshachetna-inference-v2.zip'
+$expected = '6e24ba6b47ef512433e507a9acff2dc5291740c619a5d3cc0cf9856f6932aea8'
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
+    throw 'Inference ZIP SHA-256 mismatch'
+}
+
+$stage = Join-Path ([System.IO.Path]::GetTempPath()) ('rakshachetna-' + [guid]::NewGuid())
+$target = (Resolve-Path -LiteralPath 'ai_ml/optimization_v2').Path
+Expand-Archive -LiteralPath $zip -DestinationPath $stage -ErrorAction Stop
+
+$members = foreach ($line in Get-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt')) {
+    $digest, $relative = $line -split '  ', 2
+    $source = Join-Path $stage $relative
+    $destination = Join-Path $target $relative
+    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $digest) {
+        throw "Archive member SHA-256 mismatch: $relative"
+    }
+    if ((Test-Path -LiteralPath $destination) -and
+        (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $digest) {
+        throw "Existing file differs from the release: $relative"
+    }
+    [pscustomobject]@{ Source = $source; Destination = $destination }
+}
+foreach ($member in $members) {
+    if (-not (Test-Path -LiteralPath $member.Destination)) {
+        New-Item -ItemType Directory -Path (Split-Path -Parent $member.Destination) -Force | Out-Null
+        Copy-Item -LiteralPath $member.Source -Destination $member.Destination -ErrorAction Stop
+    }
+}
+```
+
+The deployed forest should now be at `ai_ml/optimization_v2/models/rakshachetna_risk_model_v2.joblib`. Use only model files from a trusted project release. For distribution, attach the ZIP and its `.sha256` sidecar to a versioned GitHub Release that points to the approved `ai-ml` revision. This keeps model binaries out of Git history and gives teammates a versioned download. [GitHub Release asset documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+
+### Verify, replay and start the API
+
+Run from the checkout root, such as `C:\RakshaChetna-ML`. On a new machine, create `.venv` once with `py -3.12 -m venv .venv`. Skip installation when the pinned packages are already installed.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r ai_ml/requirements-inference.txt
-.\.venv\Scripts\python.exe -m ai_ml.tests.verify_models
-.\.venv\Scripts\python.exe -m ai_ml.tests.run_deployment_checks --report ai_ml/evaluation/local_verification_v2.json
+.\.venv\Scripts\python.exe -m ai_ml.tests.verify_models --runtime
+.\.venv\Scripts\python.exe -m ai_ml.tests.run_deployment_checks --runtime --report (Join-Path $env:TEMP 'rakshachetna-v2-runtime-verification.json')
 .\.venv\Scripts\python.exe -m ai_ml.simulation.demo_v2
 .\.venv\Scripts\python.exe -m ai_ml.optimization_v2.deployment.app
 ```
 
-Skip the install step if the environment already has the pinned packages. `requirements.txt` and `requirements-lock.txt` retain the training environment. Use `--runtime` on either verifier when only the curated deployment files and required binaries are installed. The full verifier checks size and SHA-256 for all 477 manifest entries before deserializing models. Only load trusted model files.
+The training environment remains in `requirements.txt` and `requirements-lock.txt`. If you have the full Colab export, omit `--runtime` to verify the size and SHA-256 of all 477 manifest entries before deserializing models. The release ZIP plus the checkout supports the runtime checks.
 
 The service binds to `http://127.0.0.1:8000`. Open `http://127.0.0.1:8000/docs` to run requests in Swagger. For a browser demo, call `POST /api/v2/demo` with a fresh session ID and use the same ID across observations. Start with LOW, send MEDIUM three times and HIGH four times, then send CRITICAL and LOW. Acknowledge the SOS and send four LOW observations spaced five seconds apart. Supply ascending timestamps five seconds apart for a replay without waiting. The CLI runs this sequence with exported observations and prints raw prediction, continuous state, score, confidence, modalities, action, interval and latch status.
 
@@ -134,6 +176,10 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v2/demo `
 Use one session ID per monitoring session. IDs contain 1–64 ASCII letters, digits, underscores or hyphens. Timestamps are Unix seconds and must increase strictly per session. When omitted, the service supplies an increasing timestamp. The server stores up to 128 sessions in memory. At capacity it evicts the least recently updated unlatched session. It returns 503 if every session is latched. A restart clears state. Run one worker so requests share the same in-memory session store.
 
 A 422 indicates malformed input or missing features, 404 indicates an unknown session, and 409 indicates a duplicate or out-of-order timestamp or an acknowledgement without a latch. Clients should inspect `detail` on errors and use `next_interval_seconds` to schedule the next observation. For a local integration, the existing backend can relay JSON to the loopback API and return the assessment to Android. A device's loopback address identifies the device itself. The current repository changes cover the AI/ML service. The application backend and Android client still require integration.
+
+## Colab notebook
+
+Place the downloaded notebook at `C:\RakshaChetna-ML\ai_ml\notebooks\RakshaChetna_V2.ipynb`. Review credentials and cell outputs before committing a copy.
 
 ## Project layout and limitations
 
