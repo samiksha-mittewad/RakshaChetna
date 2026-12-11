@@ -281,7 +281,19 @@ async def test_community_limits_and_moderation(collective, disposable_owner):
             (report_ids[4],),
         )
     cell = (await call("GET", area)).json()
-    assert cell == {
+    assert cell["observation_count_band"] == "threshold_met"
+    assert cell["contextual_only"] is True
+    assert {
+        key: cell[key]
+        for key in (
+            "latitude_floor",
+            "longitude_floor",
+            "observed_risk",
+            "confidence",
+            "freshness",
+            "sources",
+        )
+    } == {
         "latitude_floor": 18.47,
         "longitude_floor": 73.87,
         "observed_risk": "high",
@@ -314,3 +326,43 @@ async def test_declined_and_expired_requests(collective, disposable_owner):
     assert (await call("GET", item)).json()["status"] == "expired"
     assert (await call("GET", item, "first")).status_code == 404
     assert (await call("POST", item + "/actions", body={"action": "cancel"})).status_code == 409
+
+
+@pytest.mark.anyio
+async def test_private_incident_contribution_requires_consent_and_owner(collective):
+    call, _, _ = collective
+    incident_id = str(uuid4())
+    now = datetime.now(UTC).isoformat()
+    incident = await call(
+        "POST", "/incidents", body={"id": incident_id, "kind": "sos", "occurred_at": now}
+    )
+    assert incident.status_code == 201
+    body = {
+        "id": str(uuid4()),
+        "latitude": 18.481,
+        "longitude": 73.881,
+        "severity": 2,
+        "occurred_at": now,
+        "category": "harassment",
+        "private_incident_id": incident_id,
+    }
+    assert (await call("POST", "/community/reports", body=body)).status_code == 422
+    body["incident_share_consent"] = True
+    assert (await call("POST", "/community/reports", "outsider", body)).status_code == 404
+    result = await call("POST", "/community/reports", body=body)
+    assert result.status_code == 201, result.text
+    assert result.json()["category"] == "harassment"
+    assert result.json()["state"] == "pending"
+    assert incident_id not in result.text
+    assert (await call("POST", "/community/reports", body=body)).status_code == 200
+    assert (
+        await call("POST", "/community/reports", body=body | {"id": str(uuid4())})
+    ).status_code == 409
+    rid = body["id"]
+    assert (
+        await call("PATCH", f"/admin/community/reports/{rid}", "outsider", {"state": "approved"})
+    ).status_code == 403
+    rejected = await call(
+        "PATCH", f"/admin/community/reports/{rid}", "admin", {"state": "rejected"}
+    )
+    assert rejected.json()["state"] == "rejected"

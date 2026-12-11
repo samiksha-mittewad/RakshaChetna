@@ -1,0 +1,2166 @@
+{
+  "bounds": [
+    18.45,
+    73.84,
+    18.49,
+    73.89
+  ],
+  "source": "https://api.openstreetmap.org/api/0.6/map",
+  "source_endpoints": [
+    "https://api.openstreetmap.org/api/0.6/map"
+  ],
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "source_as_of": null,
+  "retrieved_at": "2026-12-11T22:12:48.819962+00:00",
+  "features": [
+    {
+      "osm_id": "node/10172914027",
+      "kind": "hospital",
+      "latitude": 18.4873135,
+      "longitude": 73.8761077
+    },
+    {
+      "osm_id": "node/10172914028",
+      "kind": "hospital",
+      "latitude": 18.4864264,
+      "longitude": 73.8740424
+    },
+    {
+      "osm_id": "node/10172914029",
+      "kind": "hospital",
+      "latitude": 18.4814426,
+      "longitude": 73.872471
+    },
+    {
+      "osm_id": "node/10172914030",
+      "kind": "hospital",
+      "latitude": 18.4840027,
+      "longitude": 73.8716266
+    },
+    {
+      "osm_id": "node/10172914042",
+      "kind": "hospital",
+      "latitude": 18.4781663,
+      "longitude": 73.8621023
+    },
+    {
+      "osm_id": "node/10172914043",
+      "kind": "hospital",
+      "latitude": 18.4803051,
+      "longitude": 73.8661942
+    },
+    {
+      "osm_id": "node/10172914045",
+      "kind": "hospital",
+      "latitude": 18.474674,
+      "longitude": 73.8580682
+    },
+    {
+      "osm_id": "node/10172914046",
+      "kind": "hospital",
+      "latitude": 18.4734893,
+      "longitude": 73.8626065
+    },
+    {
+      "osm_id": "node/10172914047",
+      "kind": "hospital",
+      "latitude": 18.4728083,
+      "longitude": 73.8631451
+    },
+    {
+      "osm_id": "node/10172914048",
+      "kind": "hospital",
+      "latitude": 18.4705573,
+      "longitude": 73.8643492
+    },
+    {
+      "osm_id": "node/10172914049",
+      "kind": "hospital",
+      "latitude": 18.4705532,
+      "longitude": 73.8632764
+    },
+    {
+      "osm_id": "node/10172942176",
+      "kind": "hospital",
+      "latitude": 18.4803326,
+      "longitude": 73.8610219
+    },
+    {
+      "osm_id": "node/10172942177",
+      "kind": "hospital",
+      "latitude": 18.4757475,
+      "longitude": 73.857877
+    },
+    {
+      "osm_id": "node/11939147052",
+      "kind": "hospital",
+      "latitude": 18.4692892,
+      "longitude": 73.8642415
+    },
+    {
+      "osm_id": "node/13784439976",
+      "kind": "hospital",
+      "latitude": 18.4539864,
+      "longitude": 73.8409138
+    },
+    {
+      "osm_id": "node/13851770436",
+      "kind": "police",
+      "latitude": 18.4574226,
+      "longitude": 73.8436593
+    },
+    {
+      "osm_id": "node/14206160263",
+      "kind": "hospital",
+      "latitude": 18.4812018,
+      "longitude": 73.8624628
+    },
+    {
+      "osm_id": "node/14209379502",
+      "kind": "hospital",
+      "latitude": 18.4890698,
+      "longitude": 73.8537867
+    },
+    {
+      "osm_id": "node/14308869425",
+      "kind": "hospital",
+      "latitude": 18.4708749,
+      "longitude": 73.8634747
+    },
+    {
+      "osm_id": "node/2027713730",
+      "kind": "police",
+      "latitude": 18.4896021,
+      "longitude": 73.8497008
+    },
+    {
+      "osm_id": "node/3583527016",
+      "kind": "hospital",
+      "latitude": 18.4707709,
+      "longitude": 73.8886878
+    },
+    {
+      "osm_id": "node/7042939577",
+      "kind": "hospital",
+      "latitude": 18.4565508,
+      "longitude": 73.8515434
+    },
+    {
+      "osm_id": "node/7043164499",
+      "kind": "hospital",
+      "latitude": 18.4872463,
+      "longitude": 73.8760145
+    },
+    {
+      "osm_id": "node/7043399086",
+      "kind": "hospital",
+      "latitude": 18.4781739,
+      "longitude": 73.862105
+    },
+    {
+      "osm_id": "node/7044577805",
+      "kind": "hospital",
+      "latitude": 18.4658771,
+      "longitude": 73.8601231
+    },
+    {
+      "osm_id": "node/7045516002",
+      "kind": "hospital",
+      "latitude": 18.4757105,
+      "longitude": 73.8578707
+    },
+    {
+      "osm_id": "node/7048928941",
+      "kind": "hospital",
+      "latitude": 18.4802908,
+      "longitude": 73.8662057
+    },
+    {
+      "osm_id": "node/7049507991",
+      "kind": "hospital",
+      "latitude": 18.4724656,
+      "longitude": 73.8888207
+    },
+    {
+      "osm_id": "node/7051137468",
+      "kind": "hospital",
+      "latitude": 18.4886651,
+      "longitude": 73.8502412
+    },
+    {
+      "osm_id": "node/7053694071",
+      "kind": "hospital",
+      "latitude": 18.464116,
+      "longitude": 73.859008
+    },
+    {
+      "osm_id": "node/7054106775",
+      "kind": "hospital",
+      "latitude": 18.4814034,
+      "longitude": 73.8724713
+    },
+    {
+      "osm_id": "node/7054910944",
+      "kind": "hospital",
+      "latitude": 18.4705427,
+      "longitude": 73.8878018
+    },
+    {
+      "osm_id": "node/7055682925",
+      "kind": "hospital",
+      "latitude": 18.4840672,
+      "longitude": 73.857003
+    },
+    {
+      "osm_id": "node/7062490984",
+      "kind": "hospital",
+      "latitude": 18.4689649,
+      "longitude": 73.8572026
+    },
+    {
+      "osm_id": "node/7062592060",
+      "kind": "hospital",
+      "latitude": 18.4653028,
+      "longitude": 73.864194
+    },
+    {
+      "osm_id": "node/7066954920",
+      "kind": "hospital",
+      "latitude": 18.4541274,
+      "longitude": 73.8881166
+    },
+    {
+      "osm_id": "node/7070130323",
+      "kind": "hospital",
+      "latitude": 18.4854879,
+      "longitude": 73.8717458
+    },
+    {
+      "osm_id": "node/7080269673",
+      "kind": "hospital",
+      "latitude": 18.4664871,
+      "longitude": 73.857691
+    },
+    {
+      "osm_id": "node/7226627619",
+      "kind": "hospital",
+      "latitude": 18.457239,
+      "longitude": 73.855026
+    },
+    {
+      "osm_id": "node/7651453308",
+      "kind": "hospital",
+      "latitude": 18.4581135,
+      "longitude": 73.8781846
+    },
+    {
+      "osm_id": "node/7651453334",
+      "kind": "hospital",
+      "latitude": 18.4714238,
+      "longitude": 73.8887261
+    },
+    {
+      "osm_id": "node/7651453335",
+      "kind": "hospital",
+      "latitude": 18.47396,
+      "longitude": 73.889134
+    },
+    {
+      "osm_id": "node/7651453350",
+      "kind": "hospital",
+      "latitude": 18.4553105,
+      "longitude": 73.8690108
+    },
+    {
+      "osm_id": "node/7651453361",
+      "kind": "hospital",
+      "latitude": 18.470806,
+      "longitude": 73.888399
+    },
+    {
+      "osm_id": "node/7651453365",
+      "kind": "hospital",
+      "latitude": 18.4891725,
+      "longitude": 73.8571698
+    },
+    {
+      "osm_id": "node/7651453389",
+      "kind": "hospital",
+      "latitude": 18.474694,
+      "longitude": 73.858715
+    },
+    {
+      "osm_id": "node/7651453404",
+      "kind": "hospital",
+      "latitude": 18.4559009,
+      "longitude": 73.8709944
+    },
+    {
+      "osm_id": "node/8257587510",
+      "kind": "hospital",
+      "latitude": 18.4852917,
+      "longitude": 73.8514295
+    },
+    {
+      "osm_id": "node/8813532472",
+      "kind": "hospital",
+      "latitude": 18.4677248,
+      "longitude": 73.8683031
+    },
+    {
+      "osm_id": "node/8813559775",
+      "kind": "hospital",
+      "latitude": 18.4652208,
+      "longitude": 73.8495579
+    },
+    {
+      "osm_id": "node/8813588472",
+      "kind": "hospital",
+      "latitude": 18.4533972,
+      "longitude": 73.8698521
+    },
+    {
+      "osm_id": "node/9128842332",
+      "kind": "hospital",
+      "latitude": 18.4713114,
+      "longitude": 73.8878684
+    },
+    {
+      "osm_id": "node/9143796444",
+      "kind": "hospital",
+      "latitude": 18.4747094,
+      "longitude": 73.8844764
+    },
+    {
+      "osm_id": "way/1041721250",
+      "kind": "police",
+      "latitude": 18.464748,
+      "longitude": 73.8895195
+    },
+    {
+      "osm_id": "way/1055085521",
+      "kind": "road",
+      "latitude": 18.46406575,
+      "longitude": 73.88973265
+    },
+    {
+      "osm_id": "way/1055085522",
+      "kind": "road",
+      "latitude": 18.46638745,
+      "longitude": 73.8894354
+    },
+    {
+      "osm_id": "way/1055123523",
+      "kind": "road",
+      "latitude": 18.468391150000002,
+      "longitude": 73.88905779999999
+    },
+    {
+      "osm_id": "way/1062793718",
+      "kind": "road",
+      "latitude": 18.4532442,
+      "longitude": 73.8420804
+    },
+    {
+      "osm_id": "way/106481406",
+      "kind": "road",
+      "latitude": 18.481089599999997,
+      "longitude": 73.85287220000001
+    },
+    {
+      "osm_id": "way/106481408",
+      "kind": "road",
+      "latitude": 18.4762361,
+      "longitude": 73.8531202
+    },
+    {
+      "osm_id": "way/106481505",
+      "kind": "road",
+      "latitude": 18.46896175,
+      "longitude": 73.8609579
+    },
+    {
+      "osm_id": "way/106481506",
+      "kind": "road",
+      "latitude": 18.4690132,
+      "longitude": 73.86258415
+    },
+    {
+      "osm_id": "way/106481973",
+      "kind": "road",
+      "latitude": 18.48120875,
+      "longitude": 73.8557022
+    },
+    {
+      "osm_id": "way/1081991165",
+      "kind": "pedestrian",
+      "latitude": 18.45135535,
+      "longitude": 73.85811705
+    },
+    {
+      "osm_id": "way/1106251344",
+      "kind": "pedestrian",
+      "latitude": 18.4600644,
+      "longitude": 73.88858295
+    },
+    {
+      "osm_id": "way/1115134358",
+      "kind": "road",
+      "latitude": 18.48563265,
+      "longitude": 73.888796
+    },
+    {
+      "osm_id": "way/1115134360",
+      "kind": "road",
+      "latitude": 18.485720999999998,
+      "longitude": 73.8887424
+    },
+    {
+      "osm_id": "way/1116754181",
+      "kind": "pedestrian",
+      "latitude": 18.4504837,
+      "longitude": 73.85611185
+    },
+    {
+      "osm_id": "way/1116826162",
+      "kind": "pedestrian",
+      "latitude": 18.45229745,
+      "longitude": 73.8585341
+    },
+    {
+      "osm_id": "way/1116839498",
+      "kind": "pedestrian",
+      "latitude": 18.4540875,
+      "longitude": 73.85813515
+    },
+    {
+      "osm_id": "way/1117043722",
+      "kind": "pedestrian",
+      "latitude": 18.45979775,
+      "longitude": 73.880271
+    },
+    {
+      "osm_id": "way/1117725571",
+      "kind": "pedestrian",
+      "latitude": 18.453197250000002,
+      "longitude": 73.86774700000001
+    },
+    {
+      "osm_id": "way/1117738873",
+      "kind": "pedestrian",
+      "latitude": 18.45846765,
+      "longitude": 73.86030085
+    },
+    {
+      "osm_id": "way/1117763522",
+      "kind": "pedestrian",
+      "latitude": 18.459764,
+      "longitude": 73.8662815
+    },
+    {
+      "osm_id": "way/1117763524",
+      "kind": "pedestrian",
+      "latitude": 18.4604015,
+      "longitude": 73.86577615
+    },
+    {
+      "osm_id": "way/1117763525",
+      "kind": "pedestrian",
+      "latitude": 18.46014915,
+      "longitude": 73.8657767
+    },
+    {
+      "osm_id": "way/1117792265",
+      "kind": "pedestrian",
+      "latitude": 18.48694045,
+      "longitude": 73.85498874999999
+    },
+    {
+      "osm_id": "way/1117792266",
+      "kind": "pedestrian",
+      "latitude": 18.4869839,
+      "longitude": 73.8548389
+    },
+    {
+      "osm_id": "way/1117792267",
+      "kind": "pedestrian",
+      "latitude": 18.4870817,
+      "longitude": 73.85469764999999
+    },
+    {
+      "osm_id": "way/1117792268",
+      "kind": "pedestrian",
+      "latitude": 18.4871765,
+      "longitude": 73.8549345
+    },
+    {
+      "osm_id": "way/1117792269",
+      "kind": "pedestrian",
+      "latitude": 18.486992700000002,
+      "longitude": 73.85507785
+    },
+    {
+      "osm_id": "way/1117792270",
+      "kind": "pedestrian",
+      "latitude": 18.4870855,
+      "longitude": 73.8551617
+    },
+    {
+      "osm_id": "way/1117810342",
+      "kind": "pedestrian",
+      "latitude": 18.4860647,
+      "longitude": 73.85231625
+    },
+    {
+      "osm_id": "way/1118018811",
+      "kind": "road",
+      "latitude": 18.4777913,
+      "longitude": 73.87328805000001
+    },
+    {
+      "osm_id": "way/1118018812",
+      "kind": "road",
+      "latitude": 18.478423550000002,
+      "longitude": 73.8732679
+    },
+    {
+      "osm_id": "way/1118018813",
+      "kind": "road",
+      "latitude": 18.4664934,
+      "longitude": 73.87675085000001
+    },
+    {
+      "osm_id": "way/1118029766",
+      "kind": "pedestrian",
+      "latitude": 18.465873350000003,
+      "longitude": 73.8844366
+    },
+    {
+      "osm_id": "way/1118557029",
+      "kind": "pedestrian",
+      "latitude": 18.4818718,
+      "longitude": 73.85687250000001
+    },
+    {
+      "osm_id": "way/1118557030",
+      "kind": "pedestrian",
+      "latitude": 18.4820122,
+      "longitude": 73.85686035
+    },
+    {
+      "osm_id": "way/1119552851",
+      "kind": "pedestrian",
+      "latitude": 18.482395500000003,
+      "longitude": 73.84795325
+    },
+    {
+      "osm_id": "way/1158414517",
+      "kind": "road",
+      "latitude": 18.46292965,
+      "longitude": 73.877591
+    },
+    {
+      "osm_id": "way/1158587387",
+      "kind": "road",
+      "latitude": 18.484985,
+      "longitude": 73.8672146
+    },
+    {
+      "osm_id": "way/1159882230",
+      "kind": "road",
+      "latitude": 18.486944049999998,
+      "longitude": 73.85734124999999
+    },
+    {
+      "osm_id": "way/1159882232",
+      "kind": "road",
+      "latitude": 18.4869963,
+      "longitude": 73.857342
+    },
+    {
+      "osm_id": "way/1160993853",
+      "kind": "road",
+      "latitude": 18.4870291,
+      "longitude": 73.8574408
+    },
+    {
+      "osm_id": "way/1160993856",
+      "kind": "road",
+      "latitude": 18.4869245,
+      "longitude": 73.8575624
+    },
+    {
+      "osm_id": "way/1161301651",
+      "kind": "road",
+      "latitude": 18.45746525,
+      "longitude": 73.85315255
+    },
+    {
+      "osm_id": "way/1162020539",
+      "kind": "road",
+      "latitude": 18.4537044,
+      "longitude": 73.85370785
+    },
+    {
+      "osm_id": "way/1163361774",
+      "kind": "pedestrian",
+      "latitude": 18.48215605,
+      "longitude": 73.8433571
+    },
+    {
+      "osm_id": "way/1163361775",
+      "kind": "pedestrian",
+      "latitude": 18.48240405,
+      "longitude": 73.84303515
+    },
+    {
+      "osm_id": "way/1163361776",
+      "kind": "pedestrian",
+      "latitude": 18.482339699999997,
+      "longitude": 73.8427697
+    },
+    {
+      "osm_id": "way/1163361777",
+      "kind": "pedestrian",
+      "latitude": 18.4821144,
+      "longitude": 73.84293335000001
+    },
+    {
+      "osm_id": "way/1163361778",
+      "kind": "pedestrian",
+      "latitude": 18.48256885,
+      "longitude": 73.84211155
+    },
+    {
+      "osm_id": "way/1163361799",
+      "kind": "pedestrian",
+      "latitude": 18.4832379,
+      "longitude": 73.8427226
+    },
+    {
+      "osm_id": "way/1183328120",
+      "kind": "road",
+      "latitude": 18.4657723,
+      "longitude": 73.87702995000001
+    },
+    {
+      "osm_id": "way/1183378790",
+      "kind": "pedestrian",
+      "latitude": 18.47314485,
+      "longitude": 73.88781879999999
+    },
+    {
+      "osm_id": "way/1185923517",
+      "kind": "pedestrian",
+      "latitude": 18.45409205,
+      "longitude": 73.8582734
+    },
+    {
+      "osm_id": "way/1187530441",
+      "kind": "road",
+      "latitude": 18.45708525,
+      "longitude": 73.88281975
+    },
+    {
+      "osm_id": "way/1187772217",
+      "kind": "road",
+      "latitude": 18.4788816,
+      "longitude": 73.86172615
+    },
+    {
+      "osm_id": "way/1187772218",
+      "kind": "pedestrian",
+      "latitude": 18.47741025,
+      "longitude": 73.86213585
+    },
+    {
+      "osm_id": "way/1188010933",
+      "kind": "road",
+      "latitude": 18.4809814,
+      "longitude": 73.8611954
+    },
+    {
+      "osm_id": "way/1188014994",
+      "kind": "pedestrian",
+      "latitude": 18.482666950000002,
+      "longitude": 73.86830094999999
+    },
+    {
+      "osm_id": "way/120006332",
+      "kind": "road",
+      "latitude": 18.47049815,
+      "longitude": 73.87551625
+    },
+    {
+      "osm_id": "way/120007798",
+      "kind": "road",
+      "latitude": 18.46136475,
+      "longitude": 73.8797905
+    },
+    {
+      "osm_id": "way/1201591790",
+      "kind": "pedestrian",
+      "latitude": 18.47038255,
+      "longitude": 73.85383475
+    },
+    {
+      "osm_id": "way/1201593875",
+      "kind": "pedestrian",
+      "latitude": 18.4722362,
+      "longitude": 73.8545543
+    },
+    {
+      "osm_id": "way/1204846566",
+      "kind": "road",
+      "latitude": 18.4616945,
+      "longitude": 73.8676555
+    },
+    {
+      "osm_id": "way/1206862498",
+      "kind": "pedestrian",
+      "latitude": 18.46196445,
+      "longitude": 73.86817830000001
+    },
+    {
+      "osm_id": "way/1206863119",
+      "kind": "pedestrian",
+      "latitude": 18.4723883,
+      "longitude": 73.8867733
+    },
+    {
+      "osm_id": "way/1207149528",
+      "kind": "road",
+      "latitude": 18.4840157,
+      "longitude": 73.85404235
+    },
+    {
+      "osm_id": "way/1207150751",
+      "kind": "road",
+      "latitude": 18.4877256,
+      "longitude": 73.85399515
+    },
+    {
+      "osm_id": "way/1207675668",
+      "kind": "road",
+      "latitude": 18.48942675,
+      "longitude": 73.86219145
+    },
+    {
+      "osm_id": "way/1218510066",
+      "kind": "road",
+      "latitude": 18.4639974,
+      "longitude": 73.8673132
+    },
+    {
+      "osm_id": "way/1218512208",
+      "kind": "road",
+      "latitude": 18.46338655,
+      "longitude": 73.86492835
+    },
+    {
+      "osm_id": "way/1218682949",
+      "kind": "road",
+      "latitude": 18.46848535,
+      "longitude": 73.8583537
+    },
+    {
+      "osm_id": "way/1218682951",
+      "kind": "road",
+      "latitude": 18.4684163,
+      "longitude": 73.85836699999999
+    },
+    {
+      "osm_id": "way/1232088881",
+      "kind": "pedestrian",
+      "latitude": 18.4677878,
+      "longitude": 73.84178539999999
+    },
+    {
+      "osm_id": "way/1236561151",
+      "kind": "pedestrian",
+      "latitude": 18.45285625,
+      "longitude": 73.86337645
+    },
+    {
+      "osm_id": "way/1285556923",
+      "kind": "road",
+      "latitude": 18.4501155,
+      "longitude": 73.84990404999999
+    },
+    {
+      "osm_id": "way/1286679290",
+      "kind": "road",
+      "latitude": 18.452524699999998,
+      "longitude": 73.84450505000001
+    },
+    {
+      "osm_id": "way/1286679295",
+      "kind": "road",
+      "latitude": 18.451447100000003,
+      "longitude": 73.84816810000001
+    },
+    {
+      "osm_id": "way/1297902629",
+      "kind": "pedestrian",
+      "latitude": 18.473073900000003,
+      "longitude": 73.88509255
+    },
+    {
+      "osm_id": "way/1299041162",
+      "kind": "pedestrian",
+      "latitude": 18.489437199999998,
+      "longitude": 73.87210820000001
+    },
+    {
+      "osm_id": "way/1300167111",
+      "kind": "pedestrian",
+      "latitude": 18.4584323,
+      "longitude": 73.864619
+    },
+    {
+      "osm_id": "way/1300167112",
+      "kind": "pedestrian",
+      "latitude": 18.45847305,
+      "longitude": 73.86469095000001
+    },
+    {
+      "osm_id": "way/1300167113",
+      "kind": "pedestrian",
+      "latitude": 18.45850895,
+      "longitude": 73.86475365000001
+    },
+    {
+      "osm_id": "way/1303235609",
+      "kind": "road",
+      "latitude": 18.46803235,
+      "longitude": 73.86431719999999
+    },
+    {
+      "osm_id": "way/1319824134",
+      "kind": "pedestrian",
+      "latitude": 18.4754876,
+      "longitude": 73.88512935
+    },
+    {
+      "osm_id": "way/1322445369",
+      "kind": "road",
+      "latitude": 18.4812589,
+      "longitude": 73.85413059999999
+    },
+    {
+      "osm_id": "way/1322445370",
+      "kind": "road",
+      "latitude": 18.481298549999998,
+      "longitude": 73.85408195
+    },
+    {
+      "osm_id": "way/1333198687",
+      "kind": "road",
+      "latitude": 18.48692245,
+      "longitude": 73.85744455
+    },
+    {
+      "osm_id": "way/1344759173",
+      "kind": "road",
+      "latitude": 18.4537568,
+      "longitude": 73.84029294999999
+    },
+    {
+      "osm_id": "way/1344759175",
+      "kind": "road",
+      "latitude": 18.45194885,
+      "longitude": 73.8456715
+    },
+    {
+      "osm_id": "way/1344759176",
+      "kind": "road",
+      "latitude": 18.45180785,
+      "longitude": 73.8456296
+    },
+    {
+      "osm_id": "way/1344759177",
+      "kind": "road",
+      "latitude": 18.4521089,
+      "longitude": 73.84571919999999
+    },
+    {
+      "osm_id": "way/1344759178",
+      "kind": "road",
+      "latitude": 18.4519291,
+      "longitude": 73.8457598
+    },
+    {
+      "osm_id": "way/1344759179",
+      "kind": "road",
+      "latitude": 18.45208595,
+      "longitude": 73.84580945
+    },
+    {
+      "osm_id": "way/1344759180",
+      "kind": "road",
+      "latitude": 18.4517855,
+      "longitude": 73.8457152
+    },
+    {
+      "osm_id": "way/1344759181",
+      "kind": "road",
+      "latitude": 18.452009500000003,
+      "longitude": 73.84623735
+    },
+    {
+      "osm_id": "way/1344759182",
+      "kind": "road",
+      "latitude": 18.452139250000002,
+      "longitude": 73.84577680000001
+    },
+    {
+      "osm_id": "way/1358980438",
+      "kind": "road",
+      "latitude": 18.45152735,
+      "longitude": 73.8537129
+    },
+    {
+      "osm_id": "way/1371960983",
+      "kind": "pedestrian",
+      "latitude": 18.4641135,
+      "longitude": 73.8682312
+    },
+    {
+      "osm_id": "way/1371963697",
+      "kind": "pedestrian",
+      "latitude": 18.46400375,
+      "longitude": 73.86783245
+    },
+    {
+      "osm_id": "way/1371963803",
+      "kind": "pedestrian",
+      "latitude": 18.46370945,
+      "longitude": 73.86841435
+    },
+    {
+      "osm_id": "way/1371963804",
+      "kind": "pedestrian",
+      "latitude": 18.4634927,
+      "longitude": 73.86841085
+    },
+    {
+      "osm_id": "way/1372283734",
+      "kind": "pedestrian",
+      "latitude": 18.46427725,
+      "longitude": 73.868419
+    },
+    {
+      "osm_id": "way/1392083524",
+      "kind": "road",
+      "latitude": 18.48702985,
+      "longitude": 73.85768505
+    },
+    {
+      "osm_id": "way/1392083525",
+      "kind": "road",
+      "latitude": 18.48703565,
+      "longitude": 73.85755435
+    },
+    {
+      "osm_id": "way/1393116871",
+      "kind": "road",
+      "latitude": 18.450350450000002,
+      "longitude": 73.8512588
+    },
+    {
+      "osm_id": "way/1393116872",
+      "kind": "road",
+      "latitude": 18.450339200000002,
+      "longitude": 73.85130285
+    },
+    {
+      "osm_id": "way/1393116873",
+      "kind": "road",
+      "latitude": 18.45018825,
+      "longitude": 73.85126765
+    },
+    {
+      "osm_id": "way/1393116874",
+      "kind": "road",
+      "latitude": 18.450176300000003,
+      "longitude": 73.85131200000001
+    },
+    {
+      "osm_id": "way/140087469",
+      "kind": "road",
+      "latitude": 18.454429949999998,
+      "longitude": 73.8562183
+    },
+    {
+      "osm_id": "way/1434046220",
+      "kind": "road",
+      "latitude": 18.4526327,
+      "longitude": 73.8662028
+    },
+    {
+      "osm_id": "way/1477883148",
+      "kind": "pedestrian",
+      "latitude": 18.4507756,
+      "longitude": 73.8581098
+    },
+    {
+      "osm_id": "way/1477883149",
+      "kind": "pedestrian",
+      "latitude": 18.4506551,
+      "longitude": 73.8581187
+    },
+    {
+      "osm_id": "way/1477883162",
+      "kind": "pedestrian",
+      "latitude": 18.4522226,
+      "longitude": 73.85820855
+    },
+    {
+      "osm_id": "way/1477883163",
+      "kind": "pedestrian",
+      "latitude": 18.453905,
+      "longitude": 73.85849935
+    },
+    {
+      "osm_id": "way/1477883164",
+      "kind": "pedestrian",
+      "latitude": 18.454160799999997,
+      "longitude": 73.85854699999999
+    },
+    {
+      "osm_id": "way/1477883165",
+      "kind": "pedestrian",
+      "latitude": 18.4544274,
+      "longitude": 73.8587832
+    },
+    {
+      "osm_id": "way/1477883166",
+      "kind": "pedestrian",
+      "latitude": 18.45627175,
+      "longitude": 73.85827945
+    },
+    {
+      "osm_id": "way/1477883167",
+      "kind": "pedestrian",
+      "latitude": 18.45430195,
+      "longitude": 73.85836760000001
+    },
+    {
+      "osm_id": "way/1477883168",
+      "kind": "pedestrian",
+      "latitude": 18.45458875,
+      "longitude": 73.85841925
+    },
+    {
+      "osm_id": "way/1477883169",
+      "kind": "pedestrian",
+      "latitude": 18.454423400000003,
+      "longitude": 73.85858615000001
+    },
+    {
+      "osm_id": "way/1508011259",
+      "kind": "road",
+      "latitude": 18.45180835,
+      "longitude": 73.8511019
+    },
+    {
+      "osm_id": "way/1516844638",
+      "kind": "road",
+      "latitude": 18.46469335,
+      "longitude": 73.8774849
+    },
+    {
+      "osm_id": "way/1516844639",
+      "kind": "road",
+      "latitude": 18.4746378,
+      "longitude": 73.87435300000001
+    },
+    {
+      "osm_id": "way/1516844640",
+      "kind": "road",
+      "latitude": 18.47537805,
+      "longitude": 73.87429795
+    },
+    {
+      "osm_id": "way/1516844643",
+      "kind": "road",
+      "latitude": 18.473261049999998,
+      "longitude": 73.8747446
+    },
+    {
+      "osm_id": "way/1516844645",
+      "kind": "road",
+      "latitude": 18.4718211,
+      "longitude": 73.87507550000001
+    },
+    {
+      "osm_id": "way/1516844646",
+      "kind": "road",
+      "latitude": 18.4709736,
+      "longitude": 73.87532855
+    },
+    {
+      "osm_id": "way/1516844649",
+      "kind": "road",
+      "latitude": 18.47001425,
+      "longitude": 73.8756682
+    },
+    {
+      "osm_id": "way/1516844650",
+      "kind": "road",
+      "latitude": 18.469442299999997,
+      "longitude": 73.87586859999999
+    },
+    {
+      "osm_id": "way/1516844651",
+      "kind": "road",
+      "latitude": 18.46824625,
+      "longitude": 73.87623065
+    },
+    {
+      "osm_id": "way/1516844652",
+      "kind": "road",
+      "latitude": 18.4648158,
+      "longitude": 73.8774664
+    },
+    {
+      "osm_id": "way/1516844653",
+      "kind": "road",
+      "latitude": 18.465137849999998,
+      "longitude": 73.87732249999999
+    },
+    {
+      "osm_id": "way/1516844654",
+      "kind": "road",
+      "latitude": 18.4654308,
+      "longitude": 73.8771604
+    },
+    {
+      "osm_id": "way/1516844655",
+      "kind": "road",
+      "latitude": 18.465660200000002,
+      "longitude": 73.8770297
+    },
+    {
+      "osm_id": "way/1516989574",
+      "kind": "road",
+      "latitude": 18.45076995,
+      "longitude": 73.85046840000001
+    },
+    {
+      "osm_id": "way/1522534635",
+      "kind": "pedestrian",
+      "latitude": 18.4729196,
+      "longitude": 73.88531535
+    },
+    {
+      "osm_id": "way/1536809826",
+      "kind": "road",
+      "latitude": 18.45091845,
+      "longitude": 73.8793796
+    },
+    {
+      "osm_id": "way/1536809827",
+      "kind": "road",
+      "latitude": 18.45093955,
+      "longitude": 73.8795386
+    },
+    {
+      "osm_id": "way/1557511778",
+      "kind": "road",
+      "latitude": 18.46119085,
+      "longitude": 73.8758841
+    },
+    {
+      "osm_id": "way/1557511779",
+      "kind": "road",
+      "latitude": 18.4611516,
+      "longitude": 73.87162760000001
+    },
+    {
+      "osm_id": "way/1557511780",
+      "kind": "road",
+      "latitude": 18.46120025,
+      "longitude": 73.8740694
+    },
+    {
+      "osm_id": "way/1557511781",
+      "kind": "road",
+      "latitude": 18.46123425,
+      "longitude": 73.8736204
+    },
+    {
+      "osm_id": "way/1561282853",
+      "kind": "road",
+      "latitude": 18.476891600000002,
+      "longitude": 73.88987
+    },
+    {
+      "osm_id": "way/1561282855",
+      "kind": "road",
+      "latitude": 18.47627895,
+      "longitude": 73.8896611
+    },
+    {
+      "osm_id": "way/1567870160",
+      "kind": "road",
+      "latitude": 18.48098435,
+      "longitude": 73.85354290000001
+    },
+    {
+      "osm_id": "way/1568886895",
+      "kind": "road",
+      "latitude": 18.450104449999998,
+      "longitude": 73.85129760000001
+    },
+    {
+      "osm_id": "way/157197054",
+      "kind": "road",
+      "latitude": 18.454563450000002,
+      "longitude": 73.8508559
+    },
+    {
+      "osm_id": "way/157197977",
+      "kind": "road",
+      "latitude": 18.4517066,
+      "longitude": 73.84592845
+    },
+    {
+      "osm_id": "way/157280518",
+      "kind": "road",
+      "latitude": 18.456004649999997,
+      "longitude": 73.85344434999999
+    },
+    {
+      "osm_id": "way/157280522",
+      "kind": "road",
+      "latitude": 18.454306250000002,
+      "longitude": 73.852432
+    },
+    {
+      "osm_id": "way/157288930",
+      "kind": "road",
+      "latitude": 18.47323065,
+      "longitude": 73.86311125
+    },
+    {
+      "osm_id": "way/159964357",
+      "kind": "road",
+      "latitude": 18.456119,
+      "longitude": 73.87856005
+    },
+    {
+      "osm_id": "way/159965625",
+      "kind": "road",
+      "latitude": 18.4854734,
+      "longitude": 73.85121434999999
+    },
+    {
+      "osm_id": "way/159965626",
+      "kind": "road",
+      "latitude": 18.4858656,
+      "longitude": 73.8527867
+    },
+    {
+      "osm_id": "way/160388911",
+      "kind": "road",
+      "latitude": 18.46808845,
+      "longitude": 73.8552425
+    },
+    {
+      "osm_id": "way/160388916",
+      "kind": "road",
+      "latitude": 18.468396300000002,
+      "longitude": 73.85280954999999
+    },
+    {
+      "osm_id": "way/161012103",
+      "kind": "road",
+      "latitude": 18.48089435,
+      "longitude": 73.8532912
+    },
+    {
+      "osm_id": "way/164605849",
+      "kind": "road",
+      "latitude": 18.457300449999998,
+      "longitude": 73.85183839999999
+    },
+    {
+      "osm_id": "way/166680849",
+      "kind": "road",
+      "latitude": 18.471682,
+      "longitude": 73.8540045
+    },
+    {
+      "osm_id": "way/170236507",
+      "kind": "road",
+      "latitude": 18.480709349999998,
+      "longitude": 73.86676375
+    },
+    {
+      "osm_id": "way/170236508",
+      "kind": "road",
+      "latitude": 18.484566450000003,
+      "longitude": 73.88508275000001
+    },
+    {
+      "osm_id": "way/172048253",
+      "kind": "road",
+      "latitude": 18.488072799999998,
+      "longitude": 73.8499858
+    },
+    {
+      "osm_id": "way/173139018",
+      "kind": "pedestrian",
+      "latitude": 18.471577449999998,
+      "longitude": 73.8556024
+    },
+    {
+      "osm_id": "way/173139019",
+      "kind": "pedestrian",
+      "latitude": 18.47127775,
+      "longitude": 73.8553187
+    },
+    {
+      "osm_id": "way/173139081",
+      "kind": "pedestrian",
+      "latitude": 18.4706829,
+      "longitude": 73.8557373
+    },
+    {
+      "osm_id": "way/173139082",
+      "kind": "pedestrian",
+      "latitude": 18.47024975,
+      "longitude": 73.85578240000001
+    },
+    {
+      "osm_id": "way/173139083",
+      "kind": "pedestrian",
+      "latitude": 18.4708938,
+      "longitude": 73.85572225
+    },
+    {
+      "osm_id": "way/173139084",
+      "kind": "pedestrian",
+      "latitude": 18.4713271,
+      "longitude": 73.8556607
+    },
+    {
+      "osm_id": "way/173139517",
+      "kind": "pedestrian",
+      "latitude": 18.4702464,
+      "longitude": 73.85546195
+    },
+    {
+      "osm_id": "way/173271601",
+      "kind": "pedestrian",
+      "latitude": 18.47155875,
+      "longitude": 73.85594689999999
+    },
+    {
+      "osm_id": "way/173271602",
+      "kind": "pedestrian",
+      "latitude": 18.47132255,
+      "longitude": 73.8559462
+    },
+    {
+      "osm_id": "way/173271603",
+      "kind": "pedestrian",
+      "latitude": 18.4702721,
+      "longitude": 73.85595825
+    },
+    {
+      "osm_id": "way/173271604",
+      "kind": "pedestrian",
+      "latitude": 18.471660049999997,
+      "longitude": 73.85594405
+    },
+    {
+      "osm_id": "way/192206270",
+      "kind": "police",
+      "latitude": 18.4894643,
+      "longitude": 73.84965195000001
+    },
+    {
+      "osm_id": "way/210605000",
+      "kind": "road",
+      "latitude": 18.4765963,
+      "longitude": 73.85461409999999
+    },
+    {
+      "osm_id": "way/210605022",
+      "kind": "road",
+      "latitude": 18.476402,
+      "longitude": 73.85557145
+    },
+    {
+      "osm_id": "way/210605027",
+      "kind": "road",
+      "latitude": 18.481070250000002,
+      "longitude": 73.85377585
+    },
+    {
+      "osm_id": "way/210605029",
+      "kind": "road",
+      "latitude": 18.48401265,
+      "longitude": 73.86944205
+    },
+    {
+      "osm_id": "way/211275176",
+      "kind": "road",
+      "latitude": 18.4894484,
+      "longitude": 73.86033305000001
+    },
+    {
+      "osm_id": "way/211275177",
+      "kind": "road",
+      "latitude": 18.4895352,
+      "longitude": 73.863387
+    },
+    {
+      "osm_id": "way/213830158",
+      "kind": "road",
+      "latitude": 18.48586835,
+      "longitude": 73.8709638
+    },
+    {
+      "osm_id": "way/213830163",
+      "kind": "road",
+      "latitude": 18.489245099999998,
+      "longitude": 73.86680485
+    },
+    {
+      "osm_id": "way/213830165",
+      "kind": "road",
+      "latitude": 18.4894453,
+      "longitude": 73.86338305
+    },
+    {
+      "osm_id": "way/213830167",
+      "kind": "road",
+      "latitude": 18.48934035,
+      "longitude": 73.85921625
+    },
+    {
+      "osm_id": "way/213842731",
+      "kind": "road",
+      "latitude": 18.480614850000002,
+      "longitude": 73.86678305000001
+    },
+    {
+      "osm_id": "way/213842732",
+      "kind": "road",
+      "latitude": 18.48133205,
+      "longitude": 73.87444565
+    },
+    {
+      "osm_id": "way/213842734",
+      "kind": "road",
+      "latitude": 18.4812823,
+      "longitude": 73.87445525
+    },
+    {
+      "osm_id": "way/213850523",
+      "kind": "road",
+      "latitude": 18.48363465,
+      "longitude": 73.85943280000001
+    },
+    {
+      "osm_id": "way/213850524",
+      "kind": "road",
+      "latitude": 18.461098749999998,
+      "longitude": 73.87207205
+    },
+    {
+      "osm_id": "way/213850525",
+      "kind": "road",
+      "latitude": 18.47230055,
+      "longitude": 73.86294670000001
+    },
+    {
+      "osm_id": "way/217109888",
+      "kind": "road",
+      "latitude": 18.48268045,
+      "longitude": 73.87909785
+    },
+    {
+      "osm_id": "way/217109894",
+      "kind": "road",
+      "latitude": 18.4845143,
+      "longitude": 73.88510690000001
+    },
+    {
+      "osm_id": "way/217109903",
+      "kind": "road",
+      "latitude": 18.488715050000003,
+      "longitude": 73.8870974
+    },
+    {
+      "osm_id": "way/217109905",
+      "kind": "road",
+      "latitude": 18.48579065,
+      "longitude": 73.8889776
+    },
+    {
+      "osm_id": "way/217109906",
+      "kind": "road",
+      "latitude": 18.48575055,
+      "longitude": 73.8888871
+    },
+    {
+      "osm_id": "way/218834774",
+      "kind": "road",
+      "latitude": 18.468895699999997,
+      "longitude": 73.86097090000001
+    },
+    {
+      "osm_id": "way/218834776",
+      "kind": "road",
+      "latitude": 18.4689455,
+      "longitude": 73.8625973
+    },
+    {
+      "osm_id": "way/218834778",
+      "kind": "road",
+      "latitude": 18.46872735,
+      "longitude": 73.86001795
+    },
+    {
+      "osm_id": "way/218834797",
+      "kind": "road",
+      "latitude": 18.468726099999998,
+      "longitude": 73.85296439999999
+    },
+    {
+      "osm_id": "way/218834809",
+      "kind": "road",
+      "latitude": 18.468142999999998,
+      "longitude": 73.852972
+    },
+    {
+      "osm_id": "way/218834815",
+      "kind": "road",
+      "latitude": 18.468217449999997,
+      "longitude": 73.85304719999999
+    },
+    {
+      "osm_id": "way/218834833",
+      "kind": "road",
+      "latitude": 18.46874,
+      "longitude": 73.85285665
+    },
+    {
+      "osm_id": "way/218859904",
+      "kind": "road",
+      "latitude": 18.478547849999998,
+      "longitude": 73.85961940000001
+    },
+    {
+      "osm_id": "way/218859947",
+      "kind": "road",
+      "latitude": 18.4786364,
+      "longitude": 73.85835215
+    },
+    {
+      "osm_id": "way/223515616",
+      "kind": "road",
+      "latitude": 18.45620895,
+      "longitude": 73.888024
+    },
+    {
+      "osm_id": "way/223515618",
+      "kind": "road",
+      "latitude": 18.455957400000003,
+      "longitude": 73.88588855
+    },
+    {
+      "osm_id": "way/223964774",
+      "kind": "pedestrian",
+      "latitude": 18.46355765,
+      "longitude": 73.86828729999999
+    },
+    {
+      "osm_id": "way/22841293",
+      "kind": "road",
+      "latitude": 18.46895525,
+      "longitude": 73.88903715000001
+    },
+    {
+      "osm_id": "way/22841300",
+      "kind": "road",
+      "latitude": 18.46504225,
+      "longitude": 73.88949554999999
+    },
+    {
+      "osm_id": "way/23016501",
+      "kind": "road",
+      "latitude": 18.48431205,
+      "longitude": 73.8593998
+    },
+    {
+      "osm_id": "way/256435605",
+      "kind": "road",
+      "latitude": 18.474285549999998,
+      "longitude": 73.88932025
+    },
+    {
+      "osm_id": "way/256435606",
+      "kind": "road",
+      "latitude": 18.4627669,
+      "longitude": 73.88973095
+    },
+    {
+      "osm_id": "way/256435611",
+      "kind": "road",
+      "latitude": 18.47360185,
+      "longitude": 73.8895298
+    },
+    {
+      "osm_id": "way/256435615",
+      "kind": "road",
+      "latitude": 18.47119445,
+      "longitude": 73.8889447
+    },
+    {
+      "osm_id": "way/256444962",
+      "kind": "road",
+      "latitude": 18.4560101,
+      "longitude": 73.8878007
+    },
+    {
+      "osm_id": "way/256444968",
+      "kind": "road",
+      "latitude": 18.456693899999998,
+      "longitude": 73.8894523
+    },
+    {
+      "osm_id": "way/258286441",
+      "kind": "road",
+      "latitude": 18.4506378,
+      "longitude": 73.8640788
+    },
+    {
+      "osm_id": "way/282102064",
+      "kind": "road",
+      "latitude": 18.4859612,
+      "longitude": 73.85351585000001
+    },
+    {
+      "osm_id": "way/282102080",
+      "kind": "pedestrian",
+      "latitude": 18.4898002,
+      "longitude": 73.84483505
+    },
+    {
+      "osm_id": "way/282102104",
+      "kind": "pedestrian",
+      "latitude": 18.4896911,
+      "longitude": 73.84449835000001
+    },
+    {
+      "osm_id": "way/282102108",
+      "kind": "pedestrian",
+      "latitude": 18.4893577,
+      "longitude": 73.84439825
+    },
+    {
+      "osm_id": "way/282102109",
+      "kind": "pedestrian",
+      "latitude": 18.4894661,
+      "longitude": 73.8447945
+    },
+    {
+      "osm_id": "way/360237275",
+      "kind": "hospital",
+      "latitude": 18.485904599999998,
+      "longitude": 73.8885861
+    },
+    {
+      "osm_id": "way/360252547",
+      "kind": "hospital",
+      "latitude": 18.4803325,
+      "longitude": 73.8610232
+    },
+    {
+      "osm_id": "way/435633854",
+      "kind": "road",
+      "latitude": 18.45028815,
+      "longitude": 73.86743725
+    },
+    {
+      "osm_id": "way/436821690",
+      "kind": "road",
+      "latitude": 18.4866455,
+      "longitude": 73.86696895
+    },
+    {
+      "osm_id": "way/436823847",
+      "kind": "road",
+      "latitude": 18.456700150000003,
+      "longitude": 73.88074925000001
+    },
+    {
+      "osm_id": "way/470445786",
+      "kind": "pedestrian",
+      "latitude": 18.4535969,
+      "longitude": 73.8616117
+    },
+    {
+      "osm_id": "way/470703534",
+      "kind": "pedestrian",
+      "latitude": 18.4544155,
+      "longitude": 73.85911145
+    },
+    {
+      "osm_id": "way/470703878",
+      "kind": "pedestrian",
+      "latitude": 18.454283699999998,
+      "longitude": 73.85960349999999
+    },
+    {
+      "osm_id": "way/470704094",
+      "kind": "pedestrian",
+      "latitude": 18.452383599999997,
+      "longitude": 73.86235405
+    },
+    {
+      "osm_id": "way/470704744",
+      "kind": "pedestrian",
+      "latitude": 18.4530819,
+      "longitude": 73.86312960000001
+    },
+    {
+      "osm_id": "way/470704852",
+      "kind": "pedestrian",
+      "latitude": 18.4512954,
+      "longitude": 73.85913845
+    },
+    {
+      "osm_id": "way/477628440",
+      "kind": "pedestrian",
+      "latitude": 18.457564750000003,
+      "longitude": 73.8531746
+    },
+    {
+      "osm_id": "way/53791779",
+      "kind": "road",
+      "latitude": 18.48933545,
+      "longitude": 73.8667955
+    },
+    {
+      "osm_id": "way/53792280",
+      "kind": "road",
+      "latitude": 18.4875373,
+      "longitude": 73.86665355
+    },
+    {
+      "osm_id": "way/53792319",
+      "kind": "road",
+      "latitude": 18.486276349999997,
+      "longitude": 73.86891
+    },
+    {
+      "osm_id": "way/53792892",
+      "kind": "road",
+      "latitude": 18.4786055,
+      "longitude": 73.8606852
+    },
+    {
+      "osm_id": "way/55080997",
+      "kind": "road",
+      "latitude": 18.474988500000002,
+      "longitude": 73.86012905
+    },
+    {
+      "osm_id": "way/55081018",
+      "kind": "road",
+      "latitude": 18.47300405,
+      "longitude": 73.8594614
+    },
+    {
+      "osm_id": "way/55081252",
+      "kind": "road",
+      "latitude": 18.4797527,
+      "longitude": 73.85305464999999
+    },
+    {
+      "osm_id": "way/55081378",
+      "kind": "road",
+      "latitude": 18.4860614,
+      "longitude": 73.85573685
+    },
+    {
+      "osm_id": "way/552189367",
+      "kind": "pedestrian",
+      "latitude": 18.462635650000003,
+      "longitude": 73.8894431
+    },
+    {
+      "osm_id": "way/552189368",
+      "kind": "pedestrian",
+      "latitude": 18.4626166,
+      "longitude": 73.88947195
+    },
+    {
+      "osm_id": "way/556012431",
+      "kind": "pedestrian",
+      "latitude": 18.454489950000003,
+      "longitude": 73.865269
+    },
+    {
+      "osm_id": "way/556012432",
+      "kind": "pedestrian",
+      "latitude": 18.454389499999998,
+      "longitude": 73.86542535000001
+    },
+    {
+      "osm_id": "way/556163302",
+      "kind": "pedestrian",
+      "latitude": 18.46007565,
+      "longitude": 73.88872860000001
+    },
+    {
+      "osm_id": "way/556163303",
+      "kind": "pedestrian",
+      "latitude": 18.460075099999997,
+      "longitude": 73.8887272
+    },
+    {
+      "osm_id": "way/556259113",
+      "kind": "pedestrian",
+      "latitude": 18.460084350000002,
+      "longitude": 73.88858035
+    },
+    {
+      "osm_id": "way/57008447",
+      "kind": "road",
+      "latitude": 18.46879055,
+      "longitude": 73.86000535
+    },
+    {
+      "osm_id": "way/591493662",
+      "kind": "pedestrian",
+      "latitude": 18.48350135,
+      "longitude": 73.8521111
+    },
+    {
+      "osm_id": "way/629206509",
+      "kind": "pedestrian",
+      "latitude": 18.46029095,
+      "longitude": 73.86622005
+    },
+    {
+      "osm_id": "way/629206510",
+      "kind": "pedestrian",
+      "latitude": 18.46030365,
+      "longitude": 73.8658875
+    },
+    {
+      "osm_id": "way/629206511",
+      "kind": "pedestrian",
+      "latitude": 18.46006955,
+      "longitude": 73.86599079999999
+    },
+    {
+      "osm_id": "way/629208588",
+      "kind": "pedestrian",
+      "latitude": 18.453144199999997,
+      "longitude": 73.8592832
+    },
+    {
+      "osm_id": "way/629208589",
+      "kind": "pedestrian",
+      "latitude": 18.45145695,
+      "longitude": 73.85908625
+    },
+    {
+      "osm_id": "way/629208590",
+      "kind": "pedestrian",
+      "latitude": 18.4501643,
+      "longitude": 73.86064495
+    },
+    {
+      "osm_id": "way/629208592",
+      "kind": "pedestrian",
+      "latitude": 18.4552578,
+      "longitude": 73.86376775
+    },
+    {
+      "osm_id": "way/629208594",
+      "kind": "pedestrian",
+      "latitude": 18.450060450000002,
+      "longitude": 73.86317715
+    },
+    {
+      "osm_id": "way/629221267",
+      "kind": "pedestrian",
+      "latitude": 18.483740750000003,
+      "longitude": 73.85546830000001
+    },
+    {
+      "osm_id": "way/629221270",
+      "kind": "pedestrian",
+      "latitude": 18.48403455,
+      "longitude": 73.85548940000001
+    },
+    {
+      "osm_id": "way/629221271",
+      "kind": "pedestrian",
+      "latitude": 18.48378685,
+      "longitude": 73.8554626
+    },
+    {
+      "osm_id": "way/629221272",
+      "kind": "pedestrian",
+      "latitude": 18.4837239,
+      "longitude": 73.85528289999999
+    },
+    {
+      "osm_id": "way/629221273",
+      "kind": "pedestrian",
+      "latitude": 18.4836092,
+      "longitude": 73.8554984
+    },
+    {
+      "osm_id": "way/629221274",
+      "kind": "pedestrian",
+      "latitude": 18.483628799999998,
+      "longitude": 73.85592635
+    },
+    {
+      "osm_id": "way/629221275",
+      "kind": "pedestrian",
+      "latitude": 18.48363605,
+      "longitude": 73.85569095
+    },
+    {
+      "osm_id": "way/629221276",
+      "kind": "pedestrian",
+      "latitude": 18.4835992,
+      "longitude": 73.85578140000001
+    },
+    {
+      "osm_id": "way/629221278",
+      "kind": "pedestrian",
+      "latitude": 18.483549949999997,
+      "longitude": 73.8558582
+    },
+    {
+      "osm_id": "way/629221279",
+      "kind": "pedestrian",
+      "latitude": 18.4837815,
+      "longitude": 73.85526329999999
+    },
+    {
+      "osm_id": "way/629221280",
+      "kind": "pedestrian",
+      "latitude": 18.48381705,
+      "longitude": 73.85540545
+    },
+    {
+      "osm_id": "way/629222194",
+      "kind": "pedestrian",
+      "latitude": 18.48712475,
+      "longitude": 73.8747677
+    },
+    {
+      "osm_id": "way/629222200",
+      "kind": "pedestrian",
+      "latitude": 18.48950575,
+      "longitude": 73.87199964999999
+    },
+    {
+      "osm_id": "way/634401385",
+      "kind": "pedestrian",
+      "latitude": 18.483469999999997,
+      "longitude": 73.85600965
+    },
+    {
+      "osm_id": "way/634401386",
+      "kind": "pedestrian",
+      "latitude": 18.48358175,
+      "longitude": 73.85600025
+    },
+    {
+      "osm_id": "way/756854044",
+      "kind": "road",
+      "latitude": 18.48111,
+      "longitude": 73.85410415000001
+    },
+    {
+      "osm_id": "way/756854045",
+      "kind": "road",
+      "latitude": 18.48102775,
+      "longitude": 73.8538712
+    },
+    {
+      "osm_id": "way/756854046",
+      "kind": "road",
+      "latitude": 18.48112245,
+      "longitude": 73.85570735
+    },
+    {
+      "osm_id": "way/783959850",
+      "kind": "road",
+      "latitude": 18.487432650000002,
+      "longitude": 73.887659
+    },
+    {
+      "osm_id": "way/783959851",
+      "kind": "road",
+      "latitude": 18.48741355,
+      "longitude": 73.88761339999999
+    },
+    {
+      "osm_id": "way/783959852",
+      "kind": "road",
+      "latitude": 18.4873175,
+      "longitude": 73.88776085
+    },
+    {
+      "osm_id": "way/783959853",
+      "kind": "road",
+      "latitude": 18.48727815,
+      "longitude": 73.8876899
+    },
+    {
+      "osm_id": "way/783959854",
+      "kind": "road",
+      "latitude": 18.48577745,
+      "longitude": 73.88889574999999
+    },
+    {
+      "osm_id": "way/783959855",
+      "kind": "road",
+      "latitude": 18.48581395,
+      "longitude": 73.8889495
+    },
+    {
+      "osm_id": "way/858514017",
+      "kind": "road",
+      "latitude": 18.4575149,
+      "longitude": 73.882521
+    },
+    {
+      "osm_id": "way/858514018",
+      "kind": "road",
+      "latitude": 18.45761625,
+      "longitude": 73.88239245
+    },
+    {
+      "osm_id": "way/858514019",
+      "kind": "road",
+      "latitude": 18.456380250000002,
+      "longitude": 73.88350055000001
+    },
+    {
+      "osm_id": "way/858896467",
+      "kind": "road",
+      "latitude": 18.4544972,
+      "longitude": 73.85622839999999
+    },
+    {
+      "osm_id": "way/859281043",
+      "kind": "pedestrian",
+      "latitude": 18.481116,
+      "longitude": 73.85282615
+    },
+    {
+      "osm_id": "way/864044106",
+      "kind": "road",
+      "latitude": 18.46831685,
+      "longitude": 73.8574585
+    },
+    {
+      "osm_id": "way/864044107",
+      "kind": "road",
+      "latitude": 18.4682781,
+      "longitude": 73.8574646
+    },
+    {
+      "osm_id": "way/868593343",
+      "kind": "road",
+      "latitude": 18.4858378,
+      "longitude": 73.8891257
+    },
+    {
+      "osm_id": "way/868593344",
+      "kind": "road",
+      "latitude": 18.48591175,
+      "longitude": 73.8890777
+    },
+    {
+      "osm_id": "way/888612550",
+      "kind": "pedestrian",
+      "latitude": 18.4726147,
+      "longitude": 73.84174730000001
+    },
+    {
+      "osm_id": "way/888612551",
+      "kind": "pedestrian",
+      "latitude": 18.47449015,
+      "longitude": 73.84240745
+    },
+    {
+      "osm_id": "way/888612552",
+      "kind": "pedestrian",
+      "latitude": 18.475386200000003,
+      "longitude": 73.8418956
+    },
+    {
+      "osm_id": "way/888612555",
+      "kind": "pedestrian",
+      "latitude": 18.4769477,
+      "longitude": 73.8415783
+    },
+    {
+      "osm_id": "way/907459786",
+      "kind": "pedestrian",
+      "latitude": 18.45437875,
+      "longitude": 73.85892555000001
+    },
+    {
+      "osm_id": "way/907459787",
+      "kind": "pedestrian",
+      "latitude": 18.45449895,
+      "longitude": 73.85896545
+    },
+    {
+      "osm_id": "way/907483480",
+      "kind": "pedestrian",
+      "latitude": 18.45455205,
+      "longitude": 73.8588705
+    },
+    {
+      "osm_id": "way/907483481",
+      "kind": "pedestrian",
+      "latitude": 18.45429145,
+      "longitude": 73.85880560000001
+    },
+    {
+      "osm_id": "way/953634241",
+      "kind": "road",
+      "latitude": 18.45101935,
+      "longitude": 73.85118845
+    },
+    {
+      "osm_id": "way/953634242",
+      "kind": "road",
+      "latitude": 18.451242450000002,
+      "longitude": 73.85120810000001
+    },
+    {
+      "osm_id": "way/954341309",
+      "kind": "road",
+      "latitude": 18.485874350000003,
+      "longitude": 73.8710407
+    },
+    {
+      "osm_id": "way/963007565",
+      "kind": "pedestrian",
+      "latitude": 18.483995200000003,
+      "longitude": 73.84945995000001
+    }
+  ]
+}

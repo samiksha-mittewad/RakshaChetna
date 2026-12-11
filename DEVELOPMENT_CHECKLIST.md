@@ -117,3 +117,17 @@ This is a development checkpoint. Release approval and the remaining open checks
 
 - [ ] Review the pooler-to-database TLS setting and coordinate any SSL-enforcement change separately.
 - [ ] Review and rehearse the application-owned migration baseline before any upgrade or stamp.
+
+### Phase 1 community map
+
+- [x] Add GeoJSON cell geometry, a privacy-safe publication band, explanations, and an Android contextual-only indicator.
+- [x] Add an independent OSM infrastructure snapshot importer and read-only layer.
+- [ ] Verify genuine observation sources suitable for street-level scoring.
+- [ ] Verify finer-grid privacy and threshold behavior before changing production cell resolution.
+- [x] Provide a standalone synthetic UI fixture with no database, API, or production scoring path.
+
+- [x] Retrieve and validate an attributed Bibvewadi OSM infrastructure snapshot using small map API tiles after the Overpass fallback failed.
+- [x] Add report category, optional private description, and explicit incident-ownership and consent checks with duplicate protection.
+- [ ] Review recovery point and obtain explicit approval before applying revision 0004 and deploying this checkpoint.
+- [x] Rehearse 0003 to 0004, downgrade, re-upgrade, and schema drift on disposable PostgreSQL 17 with verified TLS. All 63 tests passed, including the database-backed suite.
+- [x] Reconfirm hosted 0003, report runtime grants and RLS, and absence of 0004 column and index collisions. Verify a fresh private recovery archive by offline decode, coverage inspection and three manifest hashes. Review the offline migration SQL.

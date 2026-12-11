@@ -126,6 +126,31 @@ class ContributionInput(StrictInput):
     occurred_at: DeviceTime
 
 
+ReportCategory = Literal[
+    "harassment",
+    "stalking",
+    "threatening_behaviour",
+    "poor_lighting",
+    "unsafe_pedestrian_infrastructure",
+    "other",
+]
+
+
+class CommunityContributionInput(ContributionInput):
+    category: ReportCategory | None = None
+    description: str | None = Field(default=None, min_length=1, max_length=500)
+    private_incident_id: UUID | None = None
+    incident_share_consent: bool = False
+
+    @model_validator(mode="after")
+    def require_incident_consent(self):
+        if (self.private_incident_id is not None) != self.incident_share_consent:
+            raise ValueError("An incident reference requires explicit sharing consent")
+        if self.private_incident_id is not None and self.description is not None:
+            raise ValueError("Incident-derived reports cannot include free text")
+        return self
+
+
 class PublicDatasetInput(ContributionInput):
     provenance: str = Field(min_length=10, max_length=500, pattern=r"^https://[^\s]+$")
 
@@ -144,6 +169,13 @@ class ContributionView(BaseModel):
     state: Literal["pending", "approved", "rejected"]
     source: Literal["community", "public_dataset"]
     provenance: str | None
+    category: ReportCategory | None = None
+    description: str | None = None
+
+
+class CellPolygon(BaseModel):
+    type: Literal["Polygon"] = "Polygon"
+    coordinates: list[list[tuple[float, float]]]
 
 
 class RiskCell(BaseModel):
@@ -153,6 +185,10 @@ class RiskCell(BaseModel):
     confidence: Literal["limited", "moderate", "insufficient_data"]
     freshness: Literal["recent", "older", "insufficient_data"]
     sources: list[str]
+    geometry: CellPolygon
+    observation_count_band: Literal["threshold_met", "undisclosed"]
+    explanation: str
+    contextual_only: Literal[True] = True
 
 
 class CommunityMap(BaseModel):

@@ -140,6 +140,16 @@ class CommunityReport(Base):
         CheckConstraint(
             "source <> 'public_dataset' OR provenance IS NOT NULL", name="community_provenance"
         ),
+        CheckConstraint(
+            "category IN ('harassment','stalking','threatening_behaviour','poor_lighting',"
+            "'unsafe_pedestrian_infrastructure','other')",
+            name="community_category",
+        ),
+        CheckConstraint(
+            "incident_dedup_key IS NULL OR (source = 'community' AND description IS NULL)",
+            name="community_incident_privacy",
+        ),
+        Index("ix_community_incident_dedup", "incident_dedup_key", unique=True),
         Index("ix_community_moderation", "state", "id"),
     )
 
@@ -154,3 +164,6 @@ class CommunityReport(Base):
     provenance: Mapped[str | None] = mapped_column(String(500))
     state: Mapped[str] = mapped_column(String(10), server_default="pending")
     payload_hash: Mapped[str] = mapped_column(String(64))
+    category: Mapped[str | None] = mapped_column(String(40))
+    description: Mapped[str | None] = mapped_column(String(500))
+    incident_dedup_key: Mapped[str | None] = mapped_column(String(64))

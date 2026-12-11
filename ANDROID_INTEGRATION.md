@@ -160,3 +160,23 @@ Map status values are `observations_available` and `insufficient_data`. For a ce
 ### Evidence extension
 
 Existing evidence requests and retries still work. Optionally add `recording_origin` (`manual` or `automatic`), `duration_ms` (1?86400000), and `activation_reason` (1?160 characters). Existing capture time remains `captured_at`. Responses include the optional metadata. Deletion remains a tombstone that prevents replay from recreating the item. No raw media leaves Android through these endpoints.
+
+### Phase 1 map presentation and infrastructure
+
+The community heat-map cells and area-risk response retain their existing fields. Each cell also has `geometry` (GeoJSON Polygon in longitude, latitude order), `observation_count_band` (`threshold_met` or `undisclosed`), `explanation`, and `contextual_only: true`. Render high as red, elevated as orange, and insufficient data as grey. There is no lower-concern category in this revision. The overview returns eligible cells only. An absent cell is unassessed. Area risk cannot independently start recording, SOS, or escalate an on-device risk tier.
+
+`GET /community/infrastructure` requires the same bearer token. It returns `status` and `features`. An available snapshot also includes `bounds`, `source`, `source_as_of`, `retrieved_at`, `attribution`, and `license_url`. Features contain `osm_id`, `kind`, `latitude`, and `longitude`. Roads are representative points. Display attribution and keep this overlay separate from reported risk. An unavailable or empty layer does not imply that facilities or street lighting are absent.
+
+For a local UI preview, run `python -m scripts.demo_community_map` and render the output only in a debug fixture view marked **Synthetic UI demonstration only**. The fixture is not a hosted response and must never enter on-device risk assessment.
+
+### Phase 1 report submission
+
+`POST /community/reports` also accepts `category` and `description`. Categories are `harassment`, `stalking`, `threatening_behaviour`, `poor_lighting`, `unsafe_pedestrian_infrastructure`, and `other`. Description is optional, 1?500 characters. Ask users to omit names and identifying details. Owner and moderator responses include the category and description. The heat map exposes neither.
+
+For an opt-in observation from incident history, show a separate confirmation UI. Send a new stable report UUID, the user-reviewed coarse-map location input, timestamp, severity and category, plus `private_incident_id` and `incident_share_consent: true`. Leave description out. No private coordinates, transcript, media, or summary are copied by the backend. The private incident must be owned by the caller and active when first submitting. A second report for the same private incident returns 409. Never queue this action automatically for an SOS. Keep the local safety features independently operational.
+
+The infrastructure endpoint can return `pedestrian` features as representative points for ways. A snapshot from the OSM map API has `source_as_of: null` and a `retrieved_at` timestamp. Treat missing features as unmapped or unobserved.
+
+For direct reports, omit `private_incident_id` and `incident_share_consent`. A fresh submission returns 201 and starts pending. Replaying the same report UUID and unchanged content returns 200. Conflicting reuse or a second submission for the same incident returns 409. The caller must have a verified contact and must not have opted out of community contributions. An invalid consent combination returns 422. A missing or inaccessible incident returns 404. The report response never exposes the incident reference or deduplication key. Approve or reject from the existing admin moderation endpoint.
+
+Infrastructure uses `street_light`, `police`, `hospital`, `road`, and `pedestrian` feature kinds. A source category with no entries is valid. The `bounds` array is south, west, north, east. `source_endpoints`, when returned, identifies the services used to build the snapshot.

@@ -1,5 +1,8 @@
+import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 from math import floor
+from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -11,7 +14,10 @@ from app.api.incident_dependencies import OwnerSession
 from app.api.v1.profiles import Account
 from app.api.v1.roles import Admin, Limit, Offset, audit
 from app.models.community import CommunityReport, Profile
+from app.models.incident import Incident
 from app.schemas.community import (
+    CellPolygon,
+    CommunityContributionInput,
     CommunityMap,
     ContributionInput,
     ContributionView,
@@ -39,6 +45,15 @@ def submit(request, db, owner, body, response, source):
         raise HTTPException(422, "Report outside the supported observation window")
     # Hash the stored coarse payload, so exact coordinates never persist, even in a digest.
     coarse = body.model_copy(update={"latitude": lat / 100, "longitude": lon / 100})
+    category = getattr(body, "category", None)
+    description = getattr(body, "description", None)
+    incident_id = getattr(body, "private_incident_id", None)
+    if isinstance(body, CommunityContributionInput) and not any(
+        (category, description, incident_id)
+    ):
+        coarse = ContributionInput.model_validate(
+            coarse.model_dump(include=ContributionInput.model_fields)
+        )
     digest = payload_hash(coarse)
     db.execute(
         select(
@@ -57,6 +72,18 @@ def submit(request, db, owner, body, response, source):
             raise HTTPException(409, "Report ID already used with different data")
         response.status_code = 200
         return existing
+    incident_key = None
+    if incident_id is not None:
+        exists = db.scalar(
+            select(Incident.id).where(
+                Incident.owner_id == owner,
+                Incident.id == incident_id,
+                Incident.deleted_at.is_(None),
+            )
+        )
+        if exists is None:
+            raise HTTPException(404, "Incident not found")
+        incident_key = hashlib.sha256(f"{owner}:{incident_id}".encode()).hexdigest()
     if source == "community":
         count = db.scalar(
             select(func.count())
@@ -82,8 +109,11 @@ def submit(request, db, owner, body, response, source):
             source=source,
             provenance=getattr(body, "provenance", None),
             payload_hash=digest,
+            category=category,
+            description=description,
+            incident_dedup_key=incident_key,
         )
-        .on_conflict_do_nothing(index_elements=["id"])
+        .on_conflict_do_nothing()
         .returning(CommunityReport)
     ).one_or_none()
     if row is None:
@@ -94,7 +124,7 @@ def submit(request, db, owner, body, response, source):
 @router.post("/community/reports", response_model=ContributionView, status_code=201)
 def contribute(
     request: Request,
-    body: ContributionInput,
+    body: CommunityContributionInput,
     account: Account,
     db: OwnerSession,
     response: Response,
@@ -157,14 +187,28 @@ def moderate(report_id: UUID, body: Moderation, admin: Admin, db: OwnerSession):
     return row
 
 
-def risk_cell(row) -> RiskCell:
+def risk_cell(lat: int, lon: int, row=None) -> RiskCell:
+    south, west = lat / 100, lon / 100
+    north, east = (lat + 1) / 100, (lon + 1) / 100
     return RiskCell(
-        latitude_floor=row.lat_cell / 100,
-        longitude_floor=row.lon_cell / 100,
-        observed_risk=row.observed_risk,
-        confidence=row.confidence,
-        freshness=row.freshness,
-        sources=row.sources,
+        latitude_floor=south,
+        longitude_floor=west,
+        observed_risk=row.observed_risk if row else "insufficient_data",
+        confidence=row.confidence if row else "insufficient_data",
+        freshness=row.freshness if row else "insufficient_data",
+        sources=row.sources if row else [],
+        geometry=CellPolygon(
+            coordinates=[
+                [(west, south), (east, south), (east, north), (west, north), (west, south)]
+            ]
+        ),
+        observation_count_band="threshold_met" if row else "undisclosed",
+        explanation=(
+            "Moderated observations met the publication threshold. Severity and recency "
+            "inform this experimental indicator."
+            if row
+            else "There are insufficient eligible observations to estimate reported risk."
+        ),
     )
 
 
@@ -184,7 +228,7 @@ def community_map(request: Request, db: OwnerSession):
             "east": round(east * 100) - 1,
         },
     )
-    cells = [risk_cell(row) for row in rows]
+    cells = [risk_cell(row.lat_cell, row.lon_cell, row) for row in rows]
     return CommunityMap(
         coverage=request.app.state.community_coverage_name,
         bounds=(south, west, north, east),
@@ -204,13 +248,12 @@ def area_risk(request: Request, latitude: Lat, longitude: Lon, db: OwnerSession)
     """),
         {"lat": lat, "lon": lon},
     ).one_or_none()
-    if row:
-        return risk_cell(row)
-    return RiskCell(
-        latitude_floor=lat / 100,
-        longitude_floor=lon / 100,
-        observed_risk="insufficient_data",
-        confidence="insufficient_data",
-        freshness="insufficient_data",
-        sources=[],
-    )
+    return risk_cell(lat, lon, row)
+
+
+@router.get("/community/infrastructure")
+def infrastructure(_user: CurrentUser):
+    snapshot = Path(__file__).parents[2] / "data" / "bibvewadi-osm.json"
+    if not snapshot.is_file():
+        return {"status": "unavailable", "features": []}
+    return {"status": "available", **json.loads(snapshot.read_text(encoding="utf-8"))}

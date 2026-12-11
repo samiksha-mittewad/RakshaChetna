@@ -188,3 +188,7 @@ The development branch adds authenticated profile extensions, Supabase-authorita
 The pilot map uses a configurable Bibvewadi grid. The official NCRB Crime in India methodology describes reporting and validation across police stations and districts. That publication does not establish a licensed, neighbourhood-level geocoded incident feed for Bibvewadi. No public records were imported. The map returns insufficient data until enough eligible moderated observations exist. Basemap geometry, news and geographic context do not count as incident evidence. [NCRB methodology](https://www.ncrb.mha.gov.in/uploads/files/7CIIMethodology2024.pdf)
 
 Revision `0003_community_workflows` is prepared for approved deployment. Profile verification needs the project's publishable key on the backend. Auth delivery configuration, admin account selection, hosted migration approval, and Android integration remain separate rollout actions. Assistance uses an authenticated inbox. See the deployment guide for rollout, provider requirements, and limitations. [Deployment guide](DEPLOYMENT.md)
+
+### Community map layers
+
+The Phase 1 API adds coarse cell geometry, privacy-safe threshold status, and explanations. Keep its experimental reported-risk layer separate from the OSM infrastructure snapshot. See the [Android contract](ANDROID_INTEGRATION.md) and [snapshot refresh instructions](DEPLOYMENT.md).

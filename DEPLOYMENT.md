@@ -141,3 +141,23 @@ $BackendOrigin = 'https://rakshachetna-backend.onrender.com'
 ```
 
 The helper reads health, identity, verification, profiles, roles, responder applications, assistance requests and inbox, admin queues, both community map views, and the original incident list, report and heat map. It prints status and match results only. Expect HTTP 200 for authorized reads, HTTP 401 for anonymous protected reads, and HTTP 403 at admin queues for a non-admin or at the inbox for an account without an approved responder role. Test live creation, review and assignment only with separately authorized test writes.
+
+### Phase 1 infrastructure snapshot
+
+Run `python -m scripts.import_osm_infrastructure` locally to refresh the bounded Bibvewadi pilot snapshot under `app/data/`. The importer uses a daily cache and replaces the snapshot only after successful validation. Review coverage, source timestamp, and attribution before including the snapshot in an approved image build. The API does not query Overpass at request time. No database migration is required for these additive fields or the infrastructure endpoint.
+
+The infrastructure layer is ODbL and separate from observation data. Display OpenStreetMap attribution and preserve the license when distributing the snapshot. Pune Police's Bharosa Cell case study lists referrals by police station. Those totals cannot be mapped to street-level incidents. PMC and OpenCity listings need resource-level validation for geography, freshness and reuse rights before import. [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) ? [OpenCity Pune datasets](https://data.opencity.in/dataset/?organization=pune-municipal-corporation) ? [Bharosa Cell case study](https://cprpune.mahapolice.gov.in/wp-content/uploads/2023/05/Bharosa-Cell_-A-Case-Study.pdf)
+
+### Phase 1 report migration and data
+
+Run `python -m scripts.import_osm_infrastructure --osm-map` for the bounded OSM map API fallback when Overpass fails. The checked-in snapshot is an ODbL extract. Keep its source and attribution and retain the same pilot coverage in Android. A fresh snapshot within the cache window is reused.
+
+Phase 1 reporting adds `0004_community_reports`. After separate live approval, verify the recovery point and that `alembic current` reports `0003_community_workflows`. Use the dedicated migrator, the verified TLS settings, and the same private dotenv invocation documented for 0003. Replace its upgrade command with `alembic upgrade 0004_community_reports`, then rerun `alembic current` and `alembic check`. With Auto-Deploy off, manually deploy the reviewed backend commit only after the checks pass. Verify health and authenticated GET access to reports, the map, area risk, and infrastructure. The downgrade discards report category, description, and incident deduplication information. Obtain separate approval before any live downgrade.
+
+After deploying Phase 1, run these commands from a private terminal using existing accounts without approved responder roles. The helper reads reports, the map, area risk, infrastructure, and existing workflows. It checks the new area-risk fields and snapshot attribution. It makes no application writes.
+
+```powershell
+$BackendOrigin = 'https://rakshachetna-backend.onrender.com'
+.\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read --collective-read user --phase1-read
+.\.venv\Scripts\python.exe -m scripts.verify_live_auth --backend-url $BackendOrigin --incident-read --collective-read admin --phase1-read
+```
